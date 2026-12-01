@@ -101,6 +101,22 @@ def parse_receipt():
         save_data(data)
         return jsonify({"status": "success", "data": data})
 
-    @app.route("api/restock-msg        
+    @app.route("api/restock-msg, methods=["POST"]) 
+    def restock_msg():
+    low_items = request.json.get("items", [])  
+    if not low_items:
+        return jsonify({"message": "All stock levels look healthy. (all > 3 units)! No restock needed right now"}),
 
-    return []
+    response = client.chat.completions.create(
+        model=os.getenv("ILMU_MODEL"),
+        messages=[
+            {"role": "system", 
+             "content": "Write a polite, concise WhatsApp restock order message in Bahasa Melayu and English for a Malaysian kedai runcit owner to send to their supplier based on these low-stock items."
+            },
+            {"role": "user", "content": json.dumps(low_items)}
+        ]
+    )
+    return jsonify({"message": response.choices[0].message.content}) 
+
+    if __name__ == "__main__":
+        app.run(debug=True, port=5000)  
