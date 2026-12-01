@@ -1,24 +1,40 @@
 {
-  "inventory": [
-    {
-      "item": "Milo 1KG",
-      "qty": 1,
-      "unit": "carton"
+  "users": {
+    "demo_kedai": {
+      "password": "scrypt:32768:8:1$I3LrkZ8v6ELNQxDL$a564aa71653831d74fa066ac8974b18fa6fc17c13bd3e48f89cbc32deb61610685d88b84e0d9f10b6d77f5564504fa61a004c057a8462475c2cb73ef30aeaa40",
+      "store_name": "Kedai Runcit Bahagia"
+    },
+    "admin": {
+      "password": "scrypt:32768:8:1$29fFiknRg6DoSfYd$795e6776d424f27c937738696a426619920801686a6069a078c9e1cf6457ea2105211598d166c7606bf511f442357f851825df744f71548ebc8ff4e21718595f",
+      "store_name": "SettleLAH"
     }
-  ],
-  "receipts": [
-    {
-      "time": "2026-12-01 17:37:48",
-      "raw": "1 cartons Milo 1KG",
-      "total": 0.0,
-      "items": [
+  },
+  "stores": {
+    "demo_kedai": {
+      "inventory": [
         {
-          "item": "Milo 1KG",
-          "qty": 1,
-          "unit": "carton",
-          "total_price": 0
+          "item": "Milo 1kg",
+          "qty": 2,
+          "unit": "carton"
+        },
+        {
+          "item": "Kicap Kipas Udang",
+          "qty": 6,
+          "unit": "bottle"
+        }
+      ],
+      "receipts": [
+        {
+          "time": "2026-12-01 18:30",
+          "raw": "2 cartons Milo 1kg RM45.00, 6 bottles Kicap Kipas Udang RM39.00",
+          "total": 84.0,
+          "items": []
         }
       ]
+    },
+    "admin": {
+      "inventory": [],
+      "receipts": []
     }
-  ]
+  }
 }

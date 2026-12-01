@@ -2,74 +2,367 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SettleLah - Kedai Runcit AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SettleLah - Smart Kedai Assistant</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .emerald-hero { background: linear-gradient(135deg, #108a65 0%, #0a4d3c 100%); }
+        .purple-card { background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%); }
+        .orange-card { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); }
+        .scan-bar { background: linear-gradient(90deg, #158068 0%, #0d4a3e 100%); }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 max-w-2xl mx-auto p-4 pb-12">
-    <!-- 顶部栏与总进货支出统计 -->
-    <header class="mb-6 flex justify-between items-center border-b pb-4">
-        <div>
-            <h1 class="text-2xl font-bold text-emerald-700">SettleLah 🛒</h1>
-            <p class="text-xs text-slate-500">AI Receipt & Restock Assistant (Powered by ILMUcode)</p>
-        </div>
-        <div class="text-right bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
-            <p class="text-[11px] text-emerald-700 font-medium">Total Recorded Spend</p>
-            <p id="totalSpend" class="text-lg font-bold text-emerald-800">RM 0.00</p>
-        </div>
-    </header>
+<body class="bg-slate-200 min-h-screen flex justify-center">
 
-    <!-- 1. 收据快速录入 -->
-    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 mb-6">
-        <h2 class="font-semibold text-base mb-1">1. Quick Supplier Receipt Entry</h2>
-        <p class="text-xs text-slate-400 mb-3">Type or paste supplier bill items in English, BM, or mixed:</p>
-        <textarea id="receiptInput" rows="3" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm mb-3 focus:outline-emerald-500"
-            placeholder="e.g.: 2 cartons Milo 1kg RM45.00, 5 bottles Kicap Kipas Udang RM32.50, 2 bags Beras 10kg RM76.00"></textarea>
-        <button onclick="submitReceipt()" id="submitBtn"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-lg transition text-sm">
-            Process Receipt with ILMUcode
-        </button>
-    </section>
+    <!-- 手机居中容器 -->
+    <div class="w-full max-w-[430px] bg-[#f4f7f6] min-h-screen relative shadow-2xl overflow-x-hidden">
 
-    <!-- 2. 实时库存清单（带卖出扣减按钮） -->
-    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 mb-6">
-        <div class="flex justify-between items-center mb-3">
-            <div>
-                <h2 class="font-semibold text-base">2. Live Inventory</h2>
-                <p class="text-[11px] text-slate-400">Items with ≤ 3 units trigger Low Stock alert</p>
+        <!-- ==================== 未登录视图：LOGIN / REGISTER ==================== -->
+        <div id="auth-screen" class="min-h-screen flex flex-col justify-between p-6">
+            <div class="pt-6">
+                <div class="emerald-hero rounded-3xl p-6 text-white shadow-lg mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white font-extrabold text-xl mb-4">
+                        SL
+                    </div>
+                    <h1 class="text-2xl font-extrabold">SettleLah</h1>
+                    <p class="text-xs text-emerald-100 mt-1">Smart AI Receipt & Restock Assistant for Malaysian Kedai Runcit</p>
+                </div>
+
+                <!-- 切换 Login / Register 选项卡 -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm space-y-4">
+                    <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+                        <button id="tabBtnLogin" onclick="setAuthMode('login')" class="py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition">
+                            Login
+                        </button>
+                        <button id="tabBtnRegister" onclick="setAuthMode('register')" class="py-2 rounded-xl text-slate-500 transition">
+                            Register Store
+                        </button>
+                    </div>
+
+                    <!-- 注册时才显示的店铺名称输入框 -->
+                    <div id="storeNameField" class="hidden">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kedai / Store Name</label>
+                        <input id="authStoreName" type="text" placeholder="e.g. Kedai Runcit Harmoni"
+                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-emerald-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Username</label>
+                        <input id="authUsername" type="text" placeholder="Enter your username"
+                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-emerald-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Password</label>
+                        <input id="authPassword" type="password" placeholder="••••••••"
+                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-emerald-600">
+                    </div>
+
+                    <p id="authError" class="hidden text-xs text-red-600 font-medium"></p>
+
+                    <button onclick="submitAuth()" id="authSubmitBtn"
+                        class="w-full emerald-hero text-white font-bold py-3 rounded-2xl text-sm shadow-md hover:opacity-95 transition">
+                        Sign In to Kedai
+                    </button>
+
+                    <!-- 方便评审一键体验的演示入口 -->
+                    <div class="pt-2 border-t border-slate-100 text-center">
+                        <button onclick="demoLogin()" class="text-xs font-semibold text-emerald-700 hover:underline">
+                            Judge / Quick Preview? Enter Demo Store →
+                        </button>
+                    </div>
+                </div>
             </div>
-            <button onclick="generateRestock()" id="restockBtn"
-                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-                Generate WhatsApp Restock
-            </button>
-        </div>
-        <div id="inventoryList" class="divide-y divide-slate-100 text-sm">
-            <p class="text-slate-400 py-4 text-center">No items recorded yet. Add a receipt above!</p>
-        </div>
-    </section>
 
-    <!-- 3. 一键生成 WhatsApp 补货清单 -->
-    <section id="restockBox" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl mb-6">
-        <div class="flex justify-between items-center mb-2">
-            <h3 class="font-semibold text-sm text-emerald-900">WhatsApp Restock Message Ready:</h3>
-            <button onclick="copyRestock()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs px-3 py-1.5 rounded-lg">
-                Copy Message
-            </button>
+            <p class="text-center text-[11px] text-slate-400 pb-2">Powered by ILMUcode · Jom Bina Hackathon 2026</p>
         </div>
-        <pre id="restockText" class="whitespace-pre-wrap text-xs bg-white p-3 rounded-lg border border-emerald-100 text-slate-700"></pre>
-    </section>
 
-    <!-- 4. 最近收据历史记录 -->
-    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-        <h2 class="font-semibold text-base mb-2">3. Recent Receipt Logs</h2>
-        <div id="receiptLogs" class="space-y-2 text-xs text-slate-600">
-            <p class="text-slate-400">No receipts logged yet.</p>
+        <!-- ==================== 已登录视图：主应用 ==================== -->
+        <div id="app-screen" class="hidden pb-28">
+            <!-- 顶部 Header -->
+            <header class="px-5 pt-6 pb-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="avatarInitials" class="w-11 h-11 rounded-full bg-emerald-800 flex items-center justify-center text-white font-bold text-base shadow-sm border-2 border-white">
+                        SL
+                    </div>
+                    <div>
+                        <h1 id="headerStoreName" class="text-lg font-bold text-slate-900 leading-tight">SettleLah</h1>
+                        <p class="text-xs text-slate-500">Smart Kedai Assistant</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('inventory')" class="relative w-10 h-10 rounded-full bg-white flex items-center justify-center text-slate-700 shadow-sm">
+                    <i class="fa-regular fa-bell text-lg"></i>
+                    <span id="bellDot" class="hidden absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+            </header>
+
+            <!-- TAB 1: HOME -->
+            <main id="tab-home" class="px-5 space-y-5">
+                <div class="emerald-hero rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full"></div>
+                    <p id="totalSpend" class="text-3xl font-extrabold tracking-tight">RM 0.00</p>
+                    <p class="text-sm font-medium text-emerald-100 mt-1">Total Recorded Spend</p>
+                    <p id="activeCount" class="text-xs text-emerald-200/90 mt-0.5">Active Inventory: 0 items</p>
+                </div>
+
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Add Item / Import Receipt</h2>
+                    <p class="text-xs text-slate-500 mb-2.5">Upload or type a receipt</p>
+
+                    <div class="bg-white rounded-3xl p-4 shadow-sm space-y-3">
+                        <label for="receiptImageInput" class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50/50">
+                            <i class="fa-solid fa-camera text-2xl text-slate-600 mb-1.5"></i>
+                            <p id="uploadLabel" class="text-sm font-bold text-slate-800">Take Photo / Upload Receipt</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Instant capture & AI import</p>
+                            <input id="receiptImageInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadReceiptImage(this)">
+                        </label>
+
+                        <button onclick="toggleTextBox()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                            Alternative: Type or paste receipt text
+                        </button>
+
+                        <div id="textInputWrapper" class="hidden space-y-2 pt-1">
+                            <textarea id="receiptInput" rows="2" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-emerald-600"
+                                placeholder="e.g.: 2 cartons Milo 1kg RM45.00, 5 bottles Kicap RM32.50"></textarea>
+                            <button onclick="submitReceiptText()" id="submitTextBtn"
+                                class="w-full bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl">
+                                Process Text with ILMUcode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 mb-2.5">Quick Action</h2>
+                    <div class="bg-white rounded-3xl p-3.5 shadow-sm space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="switchTab('inventory')" class="purple-card rounded-2xl p-4 text-left text-white shadow-sm hover:opacity-95 transition">
+                                <i class="fa-solid fa-triangle-exclamation text-xl mb-2"></i>
+                                <p class="font-bold text-sm leading-snug">Check Low<br>Stock</p>
+                                <p id="lowStockSub" class="text-[11px] text-indigo-100 mt-1">0 items alert</p>
+                            </button>
+
+                            <button onclick="generateRestock()" id="restockQuickBtn" class="orange-card rounded-2xl p-4 text-left text-white shadow-sm hover:opacity-95 transition">
+                                <i class="fa-brands fa-whatsapp text-xl mb-2"></i>
+                                <p class="font-bold text-sm leading-snug">WhatsApp<br>Restock</p>
+                                <p class="text-[11px] text-orange-100 mt-1">Instant message ready</p>
+                            </button>
+                        </div>
+
+                        <button onclick="document.getElementById('receiptImageInput').click()"
+                            class="scan-bar w-full rounded-2xl px-4 py-3.5 flex items-center justify-between text-white shadow-sm">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-expand text-lg"></i>
+                                <span class="font-semibold text-sm">Scan Receipt</span>
+                                <span class="bg-white text-emerald-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">AI</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-xs text-emerald-200"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="restockBox" class="hidden bg-white border border-emerald-200 rounded-3xl p-4 shadow-sm space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-800">WhatsApp Restock Order Ready</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="copyRestock()" class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Copy</button>
+                            <button onclick="openWhatsApp()" class="bg-emerald-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Send WA</button>
+                        </div>
+                    </div>
+                    <pre id="restockText" class="whitespace-pre-wrap text-xs bg-slate-50 p-3 rounded-xl text-slate-700 border border-slate-100"></pre>
+                </div>
+            </main>
+
+            <!-- TAB 2: INVENTORY -->
+            <section id="tab-inventory" class="hidden px-5 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Live Inventory</h2>
+                        <p class="text-xs text-slate-500">Tap -1 Sold when customer buys an item</p>
+                    </div>
+                    <button onclick="generateRestock()" class="bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">
+                        Restock List
+                    </button>
+                </div>
+                <div id="inventoryList" class="bg-white rounded-3xl p-4 shadow-sm divide-y divide-slate-100 text-sm">
+                    <p class="text-slate-400 py-6 text-center text-xs">No items in stock yet.</p>
+                </div>
+            </section>
+
+            <!-- TAB 3: LOGS -->
+            <section id="tab-logs" class="hidden px-5 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Receipt History</h2>
+                    <p class="text-xs text-slate-500">All supplier bills parsed by ILMUcode</p>
+                </div>
+                <div id="receiptLogs" class="space-y-2.5">
+                    <p class="text-slate-400 py-6 text-center text-xs bg-white rounded-3xl">No receipts recorded yet.</p>
+                </div>
+            </section>
+
+            <!-- TAB 4: PROFILE (含退出登录按钮) -->
+            <section id="tab-profile" class="hidden px-5 space-y-4">
+                <h2 class="text-lg font-bold text-slate-900">Kedai Profile</h2>
+                <div class="bg-white rounded-3xl p-5 shadow-sm space-y-3 text-xs text-slate-600">
+                    <div class="flex justify-between py-1 border-b"><span>Store Name</span><span id="profileStoreName" class="font-semibold text-slate-900">-</span></div>
+                    <div class="flex justify-between py-1 border-b"><span>Owner Account</span><span id="profileUsername" class="font-semibold text-slate-900">-</span></div>
+                    <div class="flex justify-between py-1 border-b"><span>Low Stock Threshold</span><span class="font-semibold text-slate-900">≤ 3 units</span></div>
+                    <div class="flex justify-between py-1"><span>AI Engine</span><span class="font-semibold text-emerald-700">ILMUcode API</span></div>
+                </div>
+                <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-bold py-3 rounded-2xl text-xs transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Logout from Store
+                </button>
+            </section>
+
+            <!-- 底部悬浮导航栏 -->
+            <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-[395px] bg-white/95 backdrop-blur rounded-full shadow-xl border border-slate-200/80 px-3 py-2 flex justify-around items-center z-50">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-emerald-700">
+                    <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center"><i class="fa-solid fa-house text-sm"></i></div>
+                    <span class="text-[10px] font-semibold mt-0.5">Home</span>
+                </button>
+                <button onclick="switchTab('home'); toggleTextBox(true);" id="nav-add" class="nav-btn flex flex-col items-center text-slate-500">
+                    <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shadow"><i class="fa-solid fa-plus text-sm"></i></div>
+                    <span class="text-[10px] font-medium mt-0.5">Add Item</span>
+                </button>
+                <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex flex-col items-center text-slate-500">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-list-ul text-sm"></i></div>
+                    <span class="text-[10px] font-medium mt-0.5">Inventory</span>
+                </button>
+                <button onclick="switchTab('logs')" id="nav-logs" class="nav-btn flex flex-col items-center text-slate-500">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left text-sm"></i></div>
+                    <span class="text-[10px] font-medium mt-0.5">Logs</span>
+                </button>
+                <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center text-slate-500">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-gear text-sm"></i></div>
+                    <span class="text-[10px] font-medium mt-0.5">Profile</span>
+                </button>
+            </nav>
         </div>
-    </section>
+    </div>
 
     <script>
+        let authMode = 'login';
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('authError').classList.add('hidden');
+            const isReg = mode === 'register';
+            document.getElementById('storeNameField').classList.toggle('hidden', !isReg);
+            document.getElementById('authSubmitBtn').innerText = isReg ? 'Create Kedai Account' : 'Sign In to Kedai';
+
+            document.getElementById('tabBtnLogin').className = isReg
+                ? 'py-2 rounded-xl text-slate-500 transition'
+                : 'py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition';
+            document.getElementById('tabBtnRegister').className = isReg
+                ? 'py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition'
+                : 'py-2 rounded-xl text-slate-500 transition';
+        }
+
+        async function submitAuth() {
+            const username = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value.trim();
+            const store_name = document.getElementById('authStoreName').value.trim();
+            const errBox = document.getElementById('authError');
+            const btn = document.getElementById('authSubmitBtn');
+
+            errBox.classList.add('hidden');
+            if (!username || !password) {
+                errBox.innerText = 'Please enter both username and password.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Please wait...';
+
+            try {
+                const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password, store_name})
+                });
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    throw new Error(`Server returned HTTP ${res.status}. Make sure app.py is restarted!`);
+                }
+
+                if (res.ok && data.status === 'success') {
+                    enterApp(data.username, data.store_name);
+                } else {
+                    errBox.innerText = data.error || 'Authentication failed';
+                    errBox.classList.remove('hidden');
+                }
+            } catch (err) {
+                errBox.innerText = err.message;
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = authMode === 'register' ? 'Create Kedai Account' : 'Sign In to Kedai';
+            }
+        }
+
+        async function demoLogin() {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: 'demo_kedai', password: 'demo1234'})
+            });
+            const data = await res.json();
+            if (res.ok) enterApp(data.username, data.store_name);
+        }
+
+        async function logout() {
+            await fetch('/api/logout', {method: 'POST'});
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('authPassword').value = '';
+        }
+
+        function enterApp(username, storeName) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('headerStoreName').innerText = storeName;
+            document.getElementById('profileStoreName').innerText = storeName;
+            document.getElementById('profileUsername').innerText = '@' + username;
+            document.getElementById('avatarInitials').innerText = storeName.slice(0, 2).toUpperCase();
+            switchTab('home');
+            loadAll();
+        }
+
+        async function checkSession() {
+            const res = await fetch('/api/me');
+            const data = await res.json();
+            if (data.logged_in) {
+                enterApp(data.username, data.store_name);
+            }
+        }
+
+        function switchTab(tabName) {
+            ['home', 'inventory', 'logs', 'profile'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-emerald-700', 'text-slate-500'));
+            const activeNav = document.getElementById('nav-' + tabName);
+            if (activeNav) activeNav.classList.replace('text-slate-500', 'text-emerald-700');
+        }
+
+        function toggleTextBox(forceOpen = false) {
+            const box = document.getElementById('textInputWrapper');
+            if (forceOpen) box.classList.remove('hidden');
+            else box.classList.toggle('hidden');
+        }
+
         async function loadAll() {
             const res = await fetch('/api/data');
+            if (res.status === 401) return logout();
             const data = await res.json();
             renderAll(data);
         }
@@ -77,53 +370,78 @@
         function renderAll(data) {
             const items = data.inventory || [];
             const receipts = data.receipts || [];
+            const lowCount = items.filter(i => i.qty <= 3).length;
 
-            // 更新总支出
             const total = receipts.reduce((sum, r) => sum + (r.total || 0), 0);
             document.getElementById('totalSpend').innerText = `RM ${total.toFixed(2)}`;
+            document.getElementById('activeCount').innerText = `Active Inventory: ${items.length} items`;
+            document.getElementById('lowStockSub').innerText = `${lowCount} items alert`;
+            document.getElementById('bellDot').classList.toggle('hidden', lowCount === 0);
 
-            // 渲染库存列表
             const list = document.getElementById('inventoryList');
             if (!items.length) {
-                list.innerHTML = `<p class="text-slate-400 py-4 text-center">No items recorded yet. Add a receipt above!</p>`;
+                list.innerHTML = `<p class="text-slate-400 py-6 text-center text-xs">No items in stock yet.</p>`;
             } else {
                 list.innerHTML = items.map(i => `
-                    <div class="py-2.5 flex justify-between items-center">
+                    <div class="py-3 flex justify-between items-center">
                         <div>
-                            <span class="font-medium text-slate-800">${i.item}</span>
-                            <span class="text-slate-400 ml-1">(${i.qty} ${i.unit})</span>
-                            ${i.qty <= 3 ? '<span class="ml-2 bg-red-100 text-red-700 text-[10px] font-semibold px-2 py-0.5 rounded-full">Low Stock</span>' : ''}
+                            <p class="font-semibold text-slate-800">${i.item}</p>
+                            <p class="text-xs text-slate-400">${i.qty} ${i.unit}
+                                ${i.qty <= 3 ? '<span class="ml-1.5 bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Low Stock</span>' : ''}
+                            </p>
                         </div>
                         <button onclick="sellOne('${i.item.replace(/'/g, "\\'")}')"
-                            class="border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded">
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl">
                             -1 Sold
                         </button>
                     </div>
                 `).join('');
             }
 
-            // 渲染收据历史
             const logs = document.getElementById('receiptLogs');
             if (!receipts.length) {
-                logs.innerHTML = `<p class="text-slate-400">No receipts logged yet.</p>`;
+                logs.innerHTML = `<p class="text-slate-400 py-6 text-center text-xs bg-white rounded-3xl">No receipts recorded yet.</p>`;
             } else {
                 logs.innerHTML = receipts.map(r => `
-                    <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100 flex justify-between items-start">
-                        <div>
-                            <p class="font-medium text-slate-700">${r.raw}</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">${r.time} · ${r.items.length} item(s)</p>
+                    <div class="p-4 bg-white rounded-2xl shadow-sm flex justify-between items-start">
+                        <div class="pr-3">
+                            <p class="font-semibold text-xs text-slate-800">${r.raw}</p>
+                            <p class="text-[11px] text-slate-400 mt-1">${r.time} · ${r.items.length} item(s)</p>
                         </div>
-                        <span class="font-semibold text-emerald-700">RM ${Number(r.total).toFixed(2)}</span>
+                        <span class="font-bold text-xs text-emerald-700 whitespace-nowrap">RM ${Number(r.total).toFixed(2)}</span>
                     </div>
                 `).join('');
             }
         }
 
-        async function submitReceipt() {
+        async function uploadReceiptImage(input) {
+            if (!input.files || !input.files[0]) return;
+            const label = document.getElementById('uploadLabel');
+            label.innerText = "Scanning receipt with ILMUcode...";
+
+            const formData = new FormData();
+            formData.append("image", input.files[0]);
+
+            try {
+                const res = await fetch('/api/scan-receipt-image', { method: 'POST', body: formData });
+                const result = await res.json();
+                if (result.status === "success") {
+                    renderAll(result.data);
+                    alert(`Imported ${result.items.length} item(s) from receipt!`);
+                } else {
+                    alert("Scan note: " + (result.error || "Could not scan image. Try text entry below."));
+                }
+            } finally {
+                label.innerText = "Take Photo / Upload Receipt";
+                input.value = "";
+            }
+        }
+
+        async function submitReceiptText() {
             const text = document.getElementById('receiptInput').value;
-            const btn = document.getElementById('submitBtn');
-            if (!text.trim()) return alert("Please enter receipt items first.");
-            btn.innerText = "ILMUcode is parsing...";
+            const btn = document.getElementById('submitTextBtn');
+            if (!text.trim()) return alert("Please enter receipt text.");
+            btn.innerText = "Parsing...";
             btn.disabled = true;
 
             try {
@@ -137,10 +455,10 @@
                     document.getElementById('receiptInput').value = "";
                     renderAll(result.data);
                 } else {
-                    alert("Error: " + (result.error || "Failed to process receipt"));
+                    alert("Error: " + result.error);
                 }
             } finally {
-                btn.innerText = "Process Receipt with ILMUcode";
+                btn.innerText = "Process Text with ILMUcode";
                 btn.disabled = false;
             }
         }
@@ -156,10 +474,9 @@
         }
 
         async function generateRestock() {
-            const btn = document.getElementById('restockBtn');
-            btn.innerText = "Generating...";
-            btn.disabled = true;
-
+            switchTab('home');
+            const btn = document.getElementById('restockQuickBtn');
+            btn.style.opacity = "0.7";
             try {
                 const resData = await fetch('/api/data');
                 const data = await resData.json();
@@ -174,17 +491,21 @@
                 document.getElementById('restockText').innerText = result.message;
                 document.getElementById('restockBox').classList.remove('hidden');
             } finally {
-                btn.innerText = "Generate WhatsApp Restock";
-                btn.disabled = false;
+                btn.style.opacity = "1";
             }
         }
 
         function copyRestock() {
             navigator.clipboard.writeText(document.getElementById('restockText').innerText);
-            alert("Copied! Ready to paste into WhatsApp.");
+            alert("Copied to clipboard!");
         }
 
-        loadAll();
+        function openWhatsApp() {
+            const msg = encodeURIComponent(document.getElementById('restockText').innerText);
+            window.open(`https://wa.me/?text=${msg}`, '_blank');
+        }
+
+        checkSession();
     </script>
 </body>
 </html>
