@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SettleLah - Kedai Runcit AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 max-w-2xl mx-auto p-4 pb-12">
+    <!-- 顶部栏与总进货支出统计 -->
+    <header class="mb-6 flex justify-between items-center border-b pb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-emerald-700">SettleLah 🛒</h1>
+            <p class="text-xs text-slate-500">AI Receipt & Restock Assistant (Powered by ILMUcode)</p>
+        </div>
+        <div class="text-right bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            <p class="text-[11px] text-emerald-700 font-medium">Total Recorded Spend</p>
+            <p id="totalSpend" class="text-lg font-bold text-emerald-800">RM 0.00</p>
+        </div>
+    </header>
+
+    <!-- 1. 收据快速录入 -->
+    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 mb-6">
+        <h2 class="font-semibold text-base mb-1">1. Quick Supplier Receipt Entry</h2>
+        <p class="text-xs text-slate-400 mb-3">Type or paste supplier bill items in English, BM, or mixed:</p>
+        <textarea id="receiptInput" rows="3" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm mb-3 focus:outline-emerald-500"
+            placeholder="e.g.: 2 cartons Milo 1kg RM45.00, 5 bottles Kicap Kipas Udang RM32.50, 2 bags Beras 10kg RM76.00"></textarea>
+        <button onclick="submitReceipt()" id="submitBtn"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-lg transition text-sm">
+            Process Receipt with ILMUcode
+        </button>
+    </section>
+
+    <!-- 2. 实时库存清单（带卖出扣减按钮） -->
+    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 mb-6">
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h2 class="font-semibold text-base">2. Live Inventory</h2>
+                <p class="text-[11px] text-slate-400">Items with ≤ 3 units trigger Low Stock alert</p>
+            </div>
+            <button onclick="generateRestock()" id="restockBtn"
+                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                Generate WhatsApp Restock
+            </button>
+        </div>
+        <div id="inventoryList" class="divide-y divide-slate-100 text-sm">
+            <p class="text-slate-400 py-4 text-center">No items recorded yet. Add a receipt above!</p>
+        </div>
+    </section>
+
+    <!-- 3. 一键生成 WhatsApp 补货清单 -->
+    <section id="restockBox" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl mb-6">
+        <div class="flex justify-between items-center mb-2">
+            <h3 class="font-semibold text-sm text-emerald-900">WhatsApp Restock Message Ready:</h3>
+            <button onclick="copyRestock()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs px-3 py-1.5 rounded-lg">
+                Copy Message
+            </button>
+        </div>
+        <pre id="restockText" class="whitespace-pre-wrap text-xs bg-white p-3 rounded-lg border border-emerald-100 text-slate-700"></pre>
+    </section>
+
+    <!-- 4. 最近收据历史记录 -->
+    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+        <h2 class="font-semibold text-base mb-2">3. Recent Receipt Logs</h2>
+        <div id="receiptLogs" class="space-y-2 text-xs text-slate-600">
+            <p class="text-slate-400">No receipts logged yet.</p>
+        </div>
+    </section>
+
+    <script>
+        async function loadAll() {
+            const res = await fetch('/api/data');
+            const data = await res.json();
+            renderAll(data);
+        }
+
+        function renderAll(data) {
+            const items = data.inventory || [];
+            const receipts = data.receipts || [];
+
+            // 更新总支出
+            const total = receipts.reduce((sum, r) => sum + (r.total || 0), 0);
+            document.getElementById('totalSpend').innerText = `RM ${total.toFixed(2)}`;
+
+            // 渲染库存列表
+            const list = document.getElementById('inventoryList');
+            if (!items.length) {
+                list.innerHTML = `<p class="text-slate-400 py-4 text-center">No items recorded yet. Add a receipt above!</p>`;
+            } else {
+                list.innerHTML = items.map(i => `
+                    <div class="py-2.5 flex justify-between items-center">
+                        <div>
+                            <span class="font-medium text-slate-800">${i.item}</span>
+                            <span class="text-slate-400 ml-1">(${i.qty} ${i.unit})</span>
+                            ${i.qty <= 3 ? '<span class="ml-2 bg-red-100 text-red-700 text-[10px] font-semibold px-2 py-0.5 rounded-full">Low Stock</span>' : ''}
+                        </div>
+                        <button onclick="sellOne('${i.item.replace(/'/g, "\\'")}')"
+                            class="border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded">
+                            -1 Sold
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // 渲染收据历史
+            const logs = document.getElementById('receiptLogs');
+            if (!receipts.length) {
+                logs.innerHTML = `<p class="text-slate-400">No receipts logged yet.</p>`;
+            } else {
+                logs.innerHTML = receipts.map(r => `
+                    <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100 flex justify-between items-start">
+                        <div>
+                            <p class="font-medium text-slate-700">${r.raw}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${r.time} · ${r.items.length} item(s)</p>
+                        </div>
+                        <span class="font-semibold text-emerald-700">RM ${Number(r.total).toFixed(2)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function submitReceipt() {
+            const text = document.getElementById('receiptInput').value;
+            const btn = document.getElementById('submitBtn');
+            if (!text.trim()) return alert("Please enter receipt items first.");
+            btn.innerText = "ILMUcode is parsing...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/parse-receipt', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text})
+                });
+                const result = await res.json();
+                if (result.status === "success") {
+                    document.getElementById('receiptInput').value = "";
+                    renderAll(result.data);
+                } else {
+                    alert("Error: " + (result.error || "Failed to process receipt"));
+                }
+            } finally {
+                btn.innerText = "Process Receipt with ILMUcode";
+                btn.disabled = false;
+            }
+        }
+
+        async function sellOne(itemName) {
+            const res = await fetch('/api/sell-item', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({item: itemName})
+            });
+            const result = await res.json();
+            renderAll(result.data);
+        }
+
+        async function generateRestock() {
+            const btn = document.getElementById('restockBtn');
+            btn.innerText = "Generating...";
+            btn.disabled = true;
+
+            try {
+                const resData = await fetch('/api/data');
+                const data = await resData.json();
+                const lowItems = (data.inventory || []).filter(i => i.qty <= 3);
+
+                const res = await fetch('/api/restock-msg', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({items: lowItems})
+                });
+                const result = await res.json();
+                document.getElementById('restockText').innerText = result.message;
+                document.getElementById('restockBox').classList.remove('hidden');
+            } finally {
+                btn.innerText = "Generate WhatsApp Restock";
+                btn.disabled = false;
+            }
+        }
+
+        function copyRestock() {
+            navigator.clipboard.writeText(document.getElementById('restockText').innerText);
+            alert("Copied! Ready to paste into WhatsApp.");
+        }
+
+        loadAll();
+    </script>
+</body>
+</html>
