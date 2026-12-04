@@ -2,510 +2,1712 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SettleLah - Smart Kedai Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SettleLah — Smart Kedai OS</title>
+    <link rel="icon" type="image/jpeg" href="/api/brand-logo">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#191818',
+                        accent: '#90a3f6',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        .emerald-hero { background: linear-gradient(135deg, #108a65 0%, #0a4d3c 100%); }
-        .purple-card { background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%); }
-        .orange-card { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); }
-        .scan-bar { background: linear-gradient(90deg, #158068 0%, #0d4a3e 100%); }
+        body {
+            background-color: #191818;
+            color: #F3F4F6;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.04em;
+            -webkit-font-smoothing: antialiased;
+        }
+        .tracking-tight {
+            letter-spacing: 0.03em !important;
+        }
+
+        /* Lightly frosted wallpaper layer so outlines remain clearly visible */
+        .wallpaper-layer {
+            position: fixed;
+            inset: -10px;
+            z-index: -2;
+            background-color: #191818;
+            background-image:
+                radial-gradient(circle at 18% 20%, rgba(144, 163, 246, 0.14), transparent 40%),
+                radial-gradient(circle at 82% 78%, rgba(144, 163, 246, 0.10), transparent 45%),
+                url('/api/bg-wallpaper');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: blur(4px) saturate(115%);
+            transform: scale(1.02);
+        }
+        .wallpaper-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: rgba(25, 24, 24, 0.48);
+        }
+
+        /* Sticky shrinking navigation bar */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: 80px;
+            background: rgba(25, 24, 24, 0.58);
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: height 200ms ease, background-color 200ms ease, box-shadow 200ms ease, backdrop-filter 200ms ease;
+        }
+        .sticky-nav.nav-scrolled {
+            height: 64px;
+            background: rgba(34, 33, 38, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Global button hover effect: lift 2px, deeper shadow, 8% darker background, 150ms ease-out */
+        button,
+        .btn-interactive {
+            cursor: pointer;
+            transition: transform 150ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out, background-color 150ms ease-out;
+        }
+        button:hover:not(:disabled),
+        .btn-interactive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+            filter: brightness(0.92);
+        }
+
+        /* Dark frosted glassmorphism card styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: saturate(160%) blur(20px);
+            -webkit-backdrop-filter: saturate(160%) blur(20px);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Dark glass input styling */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #F3F4F6;
+        }
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.38);
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: #90a3f6;
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        /* Interactive card: hover lift, cursor spotlight (240px, 15% opacity), border glow, and 3D tilt */
+        .interactive-card {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            will-change: transform, box-shadow;
+            transition: transform 300ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out;
+        }
+        .interactive-card:hover {
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+        }
+        .interactive-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 200ms ease-out;
+            background: radial-gradient(
+                240px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+                rgba(144, 163, 246, 0.15),
+                transparent 75%
+            );
+            z-index: 2;
+        }
+        .interactive-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.5px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 200ms ease-out;
+            background: radial-gradient(
+                240px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+                rgba(144, 163, 246, 0.85),
+                transparent 70%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            z-index: 3;
+        }
+        .interactive-card:hover::before,
+        .interactive-card:hover::after {
+            opacity: 1;
+        }
+
+        /* Mobile viewport simulator frame */
+        .mobile-viewport {
+            max-width: 430px !important;
+            margin: 1.25rem auto !important;
+            border: 10px solid #2b2a2a;
+            border-radius: 2.75rem;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8);
+            overflow-x: hidden;
+            background-color: rgba(25, 24, 24, 0.88);
+        }
+        .mobile-viewport .desktop-grid,
+        .mobile-viewport .kpi-grid,
+        .mobile-viewport .product-grid,
+        .mobile-viewport .reg-two-col {
+            grid-template-columns: 1fr !important;
+        }
     </style>
 </head>
-<body class="bg-slate-200 min-h-screen flex justify-center">
+<body class="bg-darkbg text-white min-h-screen relative">
 
-    <!-- 手机居中容器 -->
-    <div class="w-full max-w-[430px] bg-[#f4f7f6] min-h-screen relative shadow-2xl overflow-x-hidden">
+    <!-- Blurred Frosted Glass Wallpaper Layers -->
+    <div class="wallpaper-layer"></div>
+    <div class="wallpaper-overlay"></div>
 
-        <!-- ==================== 未登录视图：LOGIN / REGISTER ==================== -->
-        <div id="auth-screen" class="min-h-screen flex flex-col justify-between p-6">
-            <div class="pt-6">
-                <div class="emerald-hero rounded-3xl p-6 text-white shadow-lg mb-6">
-                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white font-extrabold text-xl mb-4">
-                        SL
-                    </div>
-                    <h1 class="text-2xl font-extrabold">SettleLah</h1>
-                    <p class="text-xs text-emerald-100 mt-1">Smart AI Receipt & Restock Assistant for Malaysian Kedai Runcit</p>
+    <!-- Sticky Shrinking Navigation Bar -->
+    <header id="mainHeader" class="sticky-nav flex items-center">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div onclick="switchPage('dashboard')" class="flex items-center gap-3 shrink-0 cursor-pointer">
+                <img src="/api/brand-logo" alt="SettleLah Logo"
+                    class="w-10 h-10 rounded-2xl object-cover border border-white/15 shadow-sm">
+                <span class="font-bold text-lg tracking-tight text-white hidden sm:inline">SettleLah</span>
+            </div>
+
+            <!-- Primary Page Navigation (visible after login) -->
+            <nav id="mainNavLinks" class="hidden bg-white/5 border border-white/10 p-1.5 rounded-full flex items-center gap-1 text-xs sm:text-sm font-semibold overflow-x-auto">
+                <button onclick="switchPage('dashboard')" id="nav-dashboard" class="px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm whitespace-nowrap">
+                    Dashboard
+                </button>
+                <button onclick="switchPage('products')" id="nav-products" class="px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap">
+                    Products
+                </button>
+                <button onclick="switchPage('stock')" id="nav-stock" class="px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap">
+                    Stock
+                </button>
+                <button onclick="switchPage('settings')" id="nav-settings" class="px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap">
+                    Settings
+                </button>
+            </nav>
+
+            <!-- Viewport Switcher: Web / Mobile -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="bg-white/5 border border-white/10 p-1.5 rounded-full flex items-center text-xs sm:text-sm font-semibold">
+                    <button id="btnDesktopView" onclick="setViewport('desktop')"
+                        class="px-3 py-1.5 rounded-full bg-accent text-darkbg shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-desktop text-xs"></i>
+                        <span class="hidden md:inline">Web</span>
+                    </button>
+                    <button id="btnMobileView" onclick="setViewport('mobile')"
+                        class="px-3 py-1.5 rounded-full text-white/70 hover:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-mobile-screen-button text-xs"></i>
+                        <span class="hidden md:inline">Mobile</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <div id="mainContainer" class="max-w-7xl mx-auto px-4 sm:px-8 py-8 transition-all duration-300">
+
+        <!-- Unauthenticated View: Login & Register -->
+        <div id="auth-screen" class="max-w-2xl mx-auto my-4">
+            <div class="glass-card rounded-[2rem] p-7 sm:p-9 space-y-6">
+                <div class="text-center space-y-2">
+                    <img src="/api/brand-logo" alt="SettleLah Logo"
+                        class="w-20 h-20 rounded-3xl object-cover mx-auto border border-white/15 shadow-lg">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white pt-2">SettleLah Kedai OS</h1>
+                    <p class="text-sm text-white/60">Minimalist AI Inventory, Products & Hutang Manager</p>
                 </div>
 
-                <!-- 切换 Login / Register 选项卡 -->
-                <div class="bg-white rounded-3xl p-5 shadow-sm space-y-4">
-                    <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
-                        <button id="tabBtnLogin" onclick="setAuthMode('login')" class="py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition">
-                            Login
-                        </button>
-                        <button id="tabBtnRegister" onclick="setAuthMode('register')" class="py-2 rounded-xl text-slate-500 transition">
-                            Register Store
-                        </button>
-                    </div>
-
-                    <!-- 注册时才显示的店铺名称输入框 -->
-                    <div id="storeNameField" class="hidden">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kedai / Store Name</label>
-                        <input id="authStoreName" type="text" placeholder="e.g. Kedai Runcit Harmoni"
-                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-emerald-600">
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Username</label>
-                        <input id="authUsername" type="text" placeholder="Enter your username"
-                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-emerald-600">
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Password</label>
-                        <input id="authPassword" type="password" placeholder="••••••••"
-                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-emerald-600">
-                    </div>
-
-                    <p id="authError" class="hidden text-xs text-red-600 font-medium"></p>
-
-                    <button onclick="submitAuth()" id="authSubmitBtn"
-                        class="w-full emerald-hero text-white font-bold py-3 rounded-2xl text-sm shadow-md hover:opacity-95 transition">
-                        Sign In to Kedai
+                <div class="grid grid-cols-2 bg-white/5 p-1.5 rounded-2xl text-sm font-bold border border-white/10">
+                    <button id="tabBtnLogin" onclick="setAuthMode('login')" class="py-2.5 rounded-xl bg-accent text-darkbg shadow-sm">
+                        Login
                     </button>
+                    <button id="tabBtnRegister" onclick="setAuthMode('register')" class="py-2.5 rounded-xl text-white/70">
+                        Register Store
+                    </button>
+                </div>
 
-                    <!-- 方便评审一键体验的演示入口 -->
-                    <div class="pt-2 border-t border-slate-100 text-center">
-                        <button onclick="demoLogin()" class="text-xs font-semibold text-emerald-700 hover:underline">
-                            Judge / Quick Preview? Enter Demo Store →
-                        </button>
+                <!-- Login Fields -->
+                <div id="loginFormFields" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-white/80 mb-1.5">Email</label>
+                        <input id="loginEmail" type="email" placeholder="owner@example.com"
+                            class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-white/80 mb-1.5">Password</label>
+                        <div class="relative">
+                            <input id="loginPassword" type="password" placeholder="Enter your password"
+                                class="glass-input w-full rounded-2xl pl-4 pr-11 py-3 text-base">
+                            <button type="button" onclick="togglePassword('loginPassword', 'eyeLogin')"
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white !shadow-none !transform-none">
+                                <i id="eyeLogin" class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Register Fields -->
+                <div id="registerFormFields" class="hidden space-y-4">
+                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">First Name</label>
+                            <input id="regFirstName" type="text" placeholder="e.g. Meng Wen"
+                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Last Name</label>
+                            <input id="regLastName" type="text" placeholder="e.g. Koh"
+                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Gender</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="regGender" value="Male" class="peer hidden" checked>
+                                    <div class="text-center py-3 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/65 peer-checked:bg-accent peer-checked:text-darkbg transition">Male</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="regGender" value="Female" class="peer hidden">
+                                    <div class="text-center py-3 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/65 peer-checked:bg-accent peer-checked:text-darkbg transition">Female</div>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Date of Birth</label>
+                            <div class="relative flex items-center">
+                                <input id="regDobText" type="text" maxlength="10" placeholder="YYYY-MM-DD" oninput="autoFormatDob(this)"
+                                    class="glass-input w-full rounded-2xl pl-4 pr-11 py-3 text-sm">
+                                <button type="button" onclick="openDobPicker()" class="absolute right-4 text-white/50 hover:text-white !shadow-none !transform-none">
+                                    <i class="fa-regular fa-calendar"></i>
+                                </button>
+                                <input id="regDobPicker" type="date" class="sr-only" onchange="document.getElementById('regDobText').value = this.value">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Email</label>
+                            <input id="regEmail" type="email" placeholder="you@example.com"
+                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Store Name</label>
+                            <input id="regStoreName" type="text" placeholder="e.g. Kedai Runcit Harmoni"
+                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Cascading Location: Country & State -->
+                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="relative">
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Country</label>
+                            <div class="relative" onclick="toggleLocDropdown('country', event, 'reg')">
+                                <input id="regCountry" type="text" readonly placeholder="Select country..."
+                                    class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-sm font-medium cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-xs text-white/40 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
+                            <div id="countryDropdownPanel" onclick="event.stopPropagation()"
+                                class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 p-3.5 space-y-2.5">
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input id="countrySearchInput" type="text" placeholder="Search country..." oninput="onLocSearch('country', this.value, 'reg')"
+                                        class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
+                                    <button type="button" onclick="setLocAlpha('country', 'ALL', 'reg')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                </div>
+                                <div id="countryAlphaBar" class="flex flex-wrap gap-1"></div>
+                                <div id="countryOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">State / Region</label>
+                            <div class="relative" onclick="toggleLocDropdown('state', event, 'reg')">
+                                <input id="regState" type="text" readonly placeholder="Select country first..."
+                                    class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-sm font-medium cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-xs text-white/40 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
+                            <div id="stateDropdownPanel" onclick="event.stopPropagation()"
+                                class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 p-3.5 space-y-2.5">
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input id="stateSearchInput" type="text" placeholder="Search state..." oninput="onLocSearch('state', this.value, 'reg')"
+                                        class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
+                                    <button type="button" onclick="setLocAlpha('state', 'ALL', 'reg')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                </div>
+                                <div id="stateAlphaBar" class="flex flex-wrap gap-1"></div>
+                                <div id="stateOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cascading Location: City & Postcode -->
+                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="relative">
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">City</label>
+                            <div class="relative" onclick="toggleLocDropdown('city', event, 'reg')">
+                                <input id="regCity" type="text" readonly placeholder="Select state first..."
+                                    class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-sm font-medium cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-xs text-white/40 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
+                            <div id="cityDropdownPanel" onclick="event.stopPropagation()"
+                                class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 p-3.5 space-y-2.5">
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input id="citySearchInput" type="text" placeholder="Search city..." oninput="onLocSearch('city', this.value, 'reg')"
+                                        class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
+                                    <button type="button" onclick="setLocAlpha('city', 'ALL', 'reg')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                </div>
+                                <div id="cityAlphaBar" class="flex flex-wrap gap-1"></div>
+                                <div id="cityOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Postcode</label>
+                            <input id="regPostcode" type="text" placeholder="e.g. 75450"
+                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Password & Strength Rules -->
+                    <div class="space-y-2.5">
+                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Password</label>
+                                <div class="relative">
+                                    <input id="regPassword" type="password" placeholder="Create strong password" oninput="validatePasswordUI()"
+                                        class="glass-input w-full rounded-2xl pl-4 pr-10 py-3 text-sm">
+                                    <button type="button" onclick="togglePassword('regPassword', 'eyeRegPass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white !shadow-none !transform-none">
+                                        <i id="eyeRegPass" class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Confirm Password</label>
+                                <div class="relative">
+                                    <input id="regConfirmPassword" type="password" placeholder="Re-enter password"
+                                        class="glass-input w-full rounded-2xl pl-4 pr-10 py-3 text-sm">
+                                    <button type="button" onclick="togglePassword('regConfirmPassword', 'eyeRegConfirm')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white !shadow-none !transform-none">
+                                        <i id="eyeRegConfirm" class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs space-y-1">
+                            <p class="font-bold text-white/75 mb-1">Password must include:</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <p id="rule-len" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Min. 6 characters</p>
+                                <p id="rule-upper" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Uppercase (A–Z)</p>
+                                <p id="rule-num" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Number (0–9)</p>
+                                <p id="rule-special" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Special char (!@#$%)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="authError" class="hidden text-sm text-red-300 font-semibold bg-red-500/20 border border-red-500/30 p-3.5 rounded-2xl"></p>
+
+                <button onclick="submitAuth()" id="authSubmitBtn"
+                    class="w-full bg-accent text-darkbg font-bold py-3.5 rounded-2xl text-base shadow-md">
+                    Sign In to Kedai
+                </button>
+
+                <div class="pt-3 border-t border-white/10 text-center">
+                    <button onclick="demoLogin()"
+                        class="inline-flex items-center gap-2 text-sm font-bold text-accent bg-accent/15 border border-accent/30 px-5 py-2.5 rounded-full">
+                        <i class="fa-solid fa-bolt"></i>
+                        One-Click Demo Store (For Judges & Preview)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authenticated View: 4 Separate Pages -->
+        <div id="app-screen" class="hidden">
+
+            <!-- PAGE 1: DASHBOARD -->
+            <div id="page-dashboard" class="space-y-7">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Dashboard</p>
+                        <h1 id="welcomeHeading" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">My Kedai</h1>
+                    </div>
+                    <button onclick="generateDailyInsight()"
+                        class="bg-accent text-darkbg text-sm font-bold px-5 py-3 rounded-full shadow-md inline-flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>AI Daily Briefing</span>
+                    </button>
+                </div>
+
+                <!-- AI Daily Briefing Panel -->
+                <section id="insightBox" class="hidden glass-card rounded-3xl p-6 border-accent/40">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-sm font-bold uppercase tracking-wider text-accent"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> ILMUcode Daily Briefing</span>
+                        <button onclick="document.getElementById('insightBox').classList.add('hidden')" class="text-white/60 hover:text-white text-sm !shadow-none"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div id="insightText" class="text-sm sm:text-base text-white/95 whitespace-pre-line leading-relaxed"></div>
+                </section>
+
+                <!-- Merchant KPI Cards -->
+                <div class="kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <div class="glass-card interactive-card rounded-3xl p-6 border-accent/30">
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-accent">Restock Spend</p>
+                        <p id="kpiSpend" class="text-3xl sm:text-4xl font-extrabold text-white mt-2">RM 0.00</p>
+                        <p id="kpiReceipts" class="text-xs sm:text-sm text-white/60 mt-1.5">0 bills logged</p>
+                    </div>
+                    <div onclick="switchPage('stock')" class="glass-card interactive-card rounded-3xl p-6">
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/65">Low Stock</p>
+                        <p id="kpiLowStock" class="text-3xl sm:text-4xl font-extrabold text-white mt-2">0 Low</p>
+                        <p id="kpiTotalSkus" class="text-xs sm:text-sm text-white/60 mt-1.5">0 total products</p>
+                    </div>
+                    <div onclick="switchPage('stock')" class="glass-card interactive-card rounded-3xl p-6">
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/65">Price Watch</p>
+                        <p id="kpiPriceAlerts" class="text-3xl sm:text-4xl font-extrabold text-accent mt-2">0 Hikes</p>
+                        <p id="kpiPriceSub" class="text-xs sm:text-sm text-white/60 mt-1.5">Supplier cost monitor</p>
+                    </div>
+                    <div class="glass-card interactive-card rounded-3xl p-6">
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/65">Unpaid Hutang</p>
+                        <p id="kpiHutang" class="text-3xl sm:text-4xl font-extrabold text-white mt-2">RM 0.00</p>
+                        <p id="kpiHutangCount" class="text-xs sm:text-sm text-white/60 mt-1.5">0 pending tabs</p>
+                    </div>
+                </div>
+
+                <!-- Dashboard Main Workspace -->
+                <div class="desktop-grid grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-6 space-y-6">
+                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Quick AI Entry</h2>
+                                    <p class="text-xs sm:text-sm text-white/60 mt-0.5">Speak, snap receipt, or type in EN/BM/Manglish</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="startVoiceInput()" id="voiceBtn" title="Voice Input"
+                                        class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center">
+                                        <i class="fa-solid fa-microphone text-sm"></i>
+                                    </button>
+                                    <label for="receiptImageInput" title="Scan Receipt Photo"
+                                        class="btn-interactive w-11 h-11 rounded-full bg-accent text-darkbg flex items-center justify-center shadow-sm">
+                                        <i id="uploadIcon" class="fa-solid fa-camera text-sm"></i>
+                                        <input id="receiptImageInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadReceiptImage(this)">
+                                    </label>
+                                </div>
+                            </div>
+                            <textarea id="smartInput" rows="4"
+                                class="glass-input w-full rounded-2xl p-4 text-base leading-relaxed"
+                                placeholder="e.g.: Restock 2 cartons Milo 1kg RM50, sold 2 Kicap, Uncle Tan took 1 Beras RM38 belum bayar"></textarea>
+                            <button onclick="submitSmartEntry()" id="smartSubmitBtn"
+                                class="w-full bg-accent text-darkbg font-extrabold py-3.5 rounded-2xl text-base shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Process with ILMUcode</span>
+                            </button>
+                        </section>
+
+                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Recent Restock Spend</h2>
+                                    <p class="text-xs sm:text-sm text-white/60">Latest supplier bills (RM)</p>
+                                </div>
+                                <span class="text-xs font-bold text-accent bg-accent/15 px-3 py-1 rounded-full">Live</span>
+                            </div>
+                            <div id="miniChart" class="h-40 flex items-end justify-between gap-2.5 pt-5 px-1"></div>
+                        </section>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-6">
+                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Buku Hutang (Customer Tabs)</h2>
+                            <div id="hutangList" class="space-y-3"></div>
+                        </section>
+
+                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Recent Supplier Receipts</h2>
+                            <div id="receiptLogs" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+                        </section>
                     </div>
                 </div>
             </div>
 
-            <p class="text-center text-[11px] text-slate-400 pb-2">Powered by ILMUcode · Jom Bina Hackathon 2026</p>
-        </div>
-
-        <!-- ==================== 已登录视图：主应用 ==================== -->
-        <div id="app-screen" class="hidden pb-28">
-            <!-- 顶部 Header -->
-            <header class="px-5 pt-6 pb-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div id="avatarInitials" class="w-11 h-11 rounded-full bg-emerald-800 flex items-center justify-center text-white font-bold text-base shadow-sm border-2 border-white">
-                        SL
-                    </div>
+            <!-- PAGE 2: PRODUCTS -->
+            <div id="page-products" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 id="headerStoreName" class="text-lg font-bold text-slate-900 leading-tight">SettleLah</h1>
-                        <p class="text-xs text-slate-500">Smart Kedai Assistant</p>
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Catalog</p>
+                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">Products</h1>
                     </div>
-                </div>
-                <button onclick="switchTab('inventory')" class="relative w-10 h-10 rounded-full bg-white flex items-center justify-center text-slate-700 shadow-sm">
-                    <i class="fa-regular fa-bell text-lg"></i>
-                    <span id="bellDot" class="hidden absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full"></span>
-                </button>
-            </header>
-
-            <!-- TAB 1: HOME -->
-            <main id="tab-home" class="px-5 space-y-5">
-                <div class="emerald-hero rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
-                    <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full"></div>
-                    <p id="totalSpend" class="text-3xl font-extrabold tracking-tight">RM 0.00</p>
-                    <p class="text-sm font-medium text-emerald-100 mt-1">Total Recorded Spend</p>
-                    <p id="activeCount" class="text-xs text-emerald-200/90 mt-0.5">Active Inventory: 0 items</p>
-                </div>
-
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Add Item / Import Receipt</h2>
-                    <p class="text-xs text-slate-500 mb-2.5">Upload or type a receipt</p>
-
-                    <div class="bg-white rounded-3xl p-4 shadow-sm space-y-3">
-                        <label for="receiptImageInput" class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50/50">
-                            <i class="fa-solid fa-camera text-2xl text-slate-600 mb-1.5"></i>
-                            <p id="uploadLabel" class="text-sm font-bold text-slate-800">Take Photo / Upload Receipt</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Instant capture & AI import</p>
-                            <input id="receiptImageInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadReceiptImage(this)">
-                        </label>
-
-                        <button onclick="toggleTextBox()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
-                            Alternative: Type or paste receipt text
-                        </button>
-
-                        <div id="textInputWrapper" class="hidden space-y-2 pt-1">
-                            <textarea id="receiptInput" rows="2" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-emerald-600"
-                                placeholder="e.g.: 2 cartons Milo 1kg RM45.00, 5 bottles Kicap RM32.50"></textarea>
-                            <button onclick="submitReceiptText()" id="submitTextBtn"
-                                class="w-full bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl">
-                                Process Text with ILMUcode
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <h2 class="text-base font-bold text-slate-900 mb-2.5">Quick Action</h2>
-                    <div class="bg-white rounded-3xl p-3.5 shadow-sm space-y-3">
-                        <div class="grid grid-cols-2 gap-3">
-                            <button onclick="switchTab('inventory')" class="purple-card rounded-2xl p-4 text-left text-white shadow-sm hover:opacity-95 transition">
-                                <i class="fa-solid fa-triangle-exclamation text-xl mb-2"></i>
-                                <p class="font-bold text-sm leading-snug">Check Low<br>Stock</p>
-                                <p id="lowStockSub" class="text-[11px] text-indigo-100 mt-1">0 items alert</p>
-                            </button>
-
-                            <button onclick="generateRestock()" id="restockQuickBtn" class="orange-card rounded-2xl p-4 text-left text-white shadow-sm hover:opacity-95 transition">
-                                <i class="fa-brands fa-whatsapp text-xl mb-2"></i>
-                                <p class="font-bold text-sm leading-snug">WhatsApp<br>Restock</p>
-                                <p class="text-[11px] text-orange-100 mt-1">Instant message ready</p>
-                            </button>
-                        </div>
-
-                        <button onclick="document.getElementById('receiptImageInput').click()"
-                            class="scan-bar w-full rounded-2xl px-4 py-3.5 flex items-center justify-between text-white shadow-sm">
-                            <div class="flex items-center gap-2.5">
-                                <i class="fa-solid fa-expand text-lg"></i>
-                                <span class="font-semibold text-sm">Scan Receipt</span>
-                                <span class="bg-white text-emerald-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">AI</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-emerald-200"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="restockBox" class="hidden bg-white border border-emerald-200 rounded-3xl p-4 shadow-sm space-y-2.5">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-bold text-emerald-800">WhatsApp Restock Order Ready</span>
-                        <div class="flex gap-1.5">
-                            <button onclick="copyRestock()" class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Copy</button>
-                            <button onclick="openWhatsApp()" class="bg-emerald-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Send WA</button>
-                        </div>
-                    </div>
-                    <pre id="restockText" class="whitespace-pre-wrap text-xs bg-slate-50 p-3 rounded-xl text-slate-700 border border-slate-100"></pre>
-                </div>
-            </main>
-
-            <!-- TAB 2: INVENTORY -->
-            <section id="tab-inventory" class="hidden px-5 space-y-4">
-                <div class="flex justify-between items-center">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Live Inventory</h2>
-                        <p class="text-xs text-slate-500">Tap -1 Sold when customer buys an item</p>
-                    </div>
-                    <button onclick="generateRestock()" class="bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">
-                        Restock List
+                    <button onclick="openProductModal()"
+                        class="bg-accent text-darkbg font-extrabold text-sm px-6 py-3 rounded-full shadow-md inline-flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Product</span>
                     </button>
                 </div>
-                <div id="inventoryList" class="bg-white rounded-3xl p-4 shadow-sm divide-y divide-slate-100 text-sm">
-                    <p class="text-slate-400 py-6 text-center text-xs">No items in stock yet.</p>
-                </div>
-            </section>
 
-            <!-- TAB 3: LOGS -->
-            <section id="tab-logs" class="hidden px-5 space-y-4">
+                <!-- Product Search Bar -->
+                <div class="relative max-w-md">
+                    <i class="fa-solid fa-magnifying-glass text-sm text-white/45 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input id="productSearchInput" type="text" placeholder="Search products by name..." oninput="renderProductsPage()"
+                        class="glass-input w-full rounded-full pl-11 pr-4 py-3 text-sm sm:text-base">
+                </div>
+
+                <!-- Product Cards Grid -->
+                <div id="productGrid" class="product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- PAGE 3: STOCK CONTROL (No 3D Tilt) -->
+            <div id="page-stock" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Inventory Monitor</p>
+                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">Stock Control</h1>
+                    </div>
+                    <button onclick="generateRestockWA()"
+                        class="bg-accent text-darkbg font-extrabold text-sm px-5 py-3 rounded-full shadow-sm inline-flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>WhatsApp Restock Order</span>
+                    </button>
+                </div>
+
+                <!-- WhatsApp Message Preview Panel -->
+                <section id="waBox" class="hidden glass-card border-accent/40 rounded-3xl p-6 shadow-lg space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span id="waBoxTitle" class="text-sm font-bold text-accent">WhatsApp Message Ready</span>
+                        <div class="flex gap-2">
+                            <button onclick="copyWA()" class="bg-white/10 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">Copy</button>
+                            <button onclick="openWA()" class="bg-accent text-darkbg text-xs font-bold px-3.5 py-1.5 rounded-full">Open WA</button>
+                        </div>
+                    </div>
+                    <pre id="waText" class="whitespace-pre-wrap text-sm bg-black/35 text-white/95 p-4 rounded-2xl leading-relaxed border border-white/10"></pre>
+                </section>
+
+                <!-- Stock Filter & List -->
+                <section class="glass-card rounded-3xl p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex bg-white/5 border border-white/10 p-1.5 rounded-full text-xs sm:text-sm font-bold">
+                            <button onclick="setStockFilter('all')" id="sf-all" class="px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm">All</button>
+                            <button onclick="setStockFilter('low')" id="sf-low" class="px-4 py-1.5 rounded-full text-white/65">Low Stock</button>
+                            <button onclick="setStockFilter('hike')" id="sf-hike" class="px-4 py-1.5 rounded-full text-white/65">Price Hikes</button>
+                        </div>
+                        <div class="relative w-full sm:w-72">
+                            <i class="fa-solid fa-magnifying-glass text-xs text-white/45 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                            <input id="stockSearchInput" type="text" placeholder="Filter stock..." oninput="renderStockPage()"
+                                class="glass-input w-full rounded-full pl-10 pr-4 py-2.5 text-sm">
+                        </div>
+                    </div>
+                    <div id="stockList" class="divide-y divide-white/10 text-base"></div>
+                </section>
+            </div>
+
+            <!-- PAGE 4: SETTINGS (No 3D Tilt, Proper Stacking Order & Larger Card Titles) -->
+            <div id="page-settings" class="hidden max-w-3xl mx-auto space-y-7">
                 <div>
-                    <h2 class="text-lg font-bold text-slate-900">Receipt History</h2>
-                    <p class="text-xs text-slate-500">All supplier bills parsed by ILMUcode</p>
+                    <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Preferences</p>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">Settings</h1>
                 </div>
-                <div id="receiptLogs" class="space-y-2.5">
-                    <p class="text-slate-400 py-6 text-center text-xs bg-white rounded-3xl">No receipts recorded yet.</p>
-                </div>
-            </section>
 
-            <!-- TAB 4: PROFILE (含退出登录按钮) -->
-            <section id="tab-profile" class="hidden px-5 space-y-4">
-                <h2 class="text-lg font-bold text-slate-900">Kedai Profile</h2>
-                <div class="bg-white rounded-3xl p-5 shadow-sm space-y-3 text-xs text-slate-600">
-                    <div class="flex justify-between py-1 border-b"><span>Store Name</span><span id="profileStoreName" class="font-semibold text-slate-900">-</span></div>
-                    <div class="flex justify-between py-1 border-b"><span>Owner Account</span><span id="profileUsername" class="font-semibold text-slate-900">-</span></div>
-                    <div class="flex justify-between py-1 border-b"><span>Low Stock Threshold</span><span class="font-semibold text-slate-900">≤ 3 units</span></div>
-                    <div class="flex justify-between py-1"><span>AI Engine</span><span class="font-semibold text-emerald-700">ILMUcode API</span></div>
-                </div>
-                <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-bold py-3 rounded-2xl text-xs transition">
-                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Logout from Store
-                </button>
-            </section>
+                <!-- Card 1: Personal Profile -->
+                <section id="settingsProfileCard" class="glass-card relative z-30 rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center gap-3 border-b border-white/10 pb-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                            <i class="fa-solid fa-user-pen"></i>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Personal Profile</h2>
+                    </div>
 
-            <!-- 底部悬浮导航栏 -->
-            <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-[395px] bg-white/95 backdrop-blur rounded-full shadow-xl border border-slate-200/80 px-3 py-2 flex justify-around items-center z-50">
-                <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-emerald-700">
-                    <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center"><i class="fa-solid fa-house text-sm"></i></div>
-                    <span class="text-[10px] font-semibold mt-0.5">Home</span>
+                    <div class="space-y-4">
+                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">First Name</label>
+                                <input id="setFirstName" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Last Name</label>
+                                <input id="setLastName" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Email</label>
+                            <input id="setEmail" type="email" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                        </div>
+
+                        <!-- Cascading Location: Country & State -->
+                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Country</label>
+                                <div class="relative" onclick="toggleLocDropdown('country', event, 'set')">
+                                    <input id="setCountry" type="text" readonly placeholder="Select country..."
+                                        class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-base font-medium cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs text-white/45 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                </div>
+                                <div id="set_countryDropdownPanel" onclick="event.stopPropagation()"
+                                    class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/40 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 p-3.5 space-y-2.5">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input id="set_countrySearchInput" type="text" placeholder="Search country..." oninput="onLocSearch('country', this.value, 'set')"
+                                            class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
+                                        <button type="button" onclick="setLocAlpha('country', 'ALL', 'set')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                    </div>
+                                    <div id="set_countryAlphaBar" class="flex flex-wrap gap-1"></div>
+                                    <div id="set_countryOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                </div>
+                            </div>
+
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">State</label>
+                                <div class="relative" onclick="toggleLocDropdown('state', event, 'set')">
+                                    <input id="setState" type="text" readonly placeholder="Select country first..."
+                                        class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-base font-medium cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs text-white/45 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                </div>
+                                <div id="set_stateDropdownPanel" onclick="event.stopPropagation()"
+                                    class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/40 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 p-3.5 space-y-2.5">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input id="set_stateSearchInput" type="text" placeholder="Search state..." oninput="onLocSearch('state', this.value, 'set')"
+                                            class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
+                                        <button type="button" onclick="setLocAlpha('state', 'ALL', 'set')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                    </div>
+                                    <div id="set_stateAlphaBar" class="flex flex-wrap gap-1"></div>
+                                    <div id="set_stateOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cascading Location: City & Postcode -->
+                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">City</label>
+                                <div class="relative" onclick="toggleLocDropdown('city', event, 'set')">
+                                    <input id="setCity" type="text" readonly placeholder="Select state first..."
+                                        class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-base font-medium cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs text-white/45 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                </div>
+                                <div id="set_cityDropdownPanel" onclick="event.stopPropagation()"
+                                    class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/40 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 p-3.5 space-y-2.5">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input id="set_citySearchInput" type="text" placeholder="Search city..." oninput="onLocSearch('city', this.value, 'set')"
+                                            class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
+                                        <button type="button" onclick="setLocAlpha('city', 'ALL', 'set')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                    </div>
+                                    <div id="set_cityAlphaBar" class="flex flex-wrap gap-1"></div>
+                                    <div id="set_cityOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Postcode</label>
+                                <input id="setPostcode" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            </div>
+                        </div>
+
+                        <div class="pt-1">
+                            <button onclick="saveProfile()"
+                                class="bg-accent text-darkbg font-extrabold text-sm px-6 py-3 rounded-full shadow-sm">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 2: Store Configuration -->
+                <section class="glass-card relative z-20 rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center gap-3 border-b border-white/10 pb-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Store Configuration</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Store Name</label>
+                            <input id="setStoreName" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Low Stock Alert Threshold (Units)</label>
+                            <input id="setLowThreshold" type="number" min="1" value="3" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                        </div>
+                        <div class="pt-1">
+                            <button onclick="saveSettings()"
+                                class="bg-accent text-darkbg font-extrabold text-sm px-6 py-3 rounded-full shadow-sm">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 3: Data & Account -->
+                <section class="glass-card relative z-10 rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center gap-3 border-b border-white/10 pb-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Data & Account</h2>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3.5">
+                        <a href="/api/export-csv"
+                            class="btn-interactive bg-white/10 text-white font-bold text-sm px-6 py-3 rounded-full inline-flex items-center gap-2 border border-white/15">
+                            <i class="fa-solid fa-file-arrow-down text-accent"></i> Export Store Report (CSV)
+                        </a>
+                        <button onclick="logout()"
+                            class="bg-red-500/20 text-red-300 border border-red-500/35 font-bold text-sm px-6 py-3 rounded-full inline-flex items-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Product -->
+    <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#232225]/95 border border-white/15 rounded-[2rem] max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="productModalTitle" class="text-xl font-extrabold text-white">Add Product</h3>
+                <button onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-white/10 text-white/70 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
-                <button onclick="switchTab('home'); toggleTextBox(true);" id="nav-add" class="nav-btn flex flex-col items-center text-slate-500">
-                    <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shadow"><i class="fa-solid fa-plus text-sm"></i></div>
-                    <span class="text-[10px] font-medium mt-0.5">Add Item</span>
+            </div>
+
+            <input type="hidden" id="prodEditId">
+
+            <!-- Image Upload & Preview -->
+            <div>
+                <label class="block text-sm font-semibold text-white/75 mb-1.5">Product Image</label>
+                <label for="prodImageFile" class="block relative h-40 rounded-2xl border-2 border-dashed border-white/20 bg-white/5 hover:border-accent cursor-pointer overflow-hidden transition">
+                    <img id="prodImagePreview" src="" class="hidden w-full h-full object-contain bg-white p-2">
+                    <div id="prodImagePlaceholder" class="w-full h-full flex flex-col items-center justify-center text-white/50">
+                        <i class="fa-regular fa-image text-3xl mb-1.5"></i>
+                        <span class="text-xs font-medium">Tap to upload product photo</span>
+                    </div>
+                    <input id="prodImageFile" type="file" accept="image/*" class="hidden" onchange="handleProductImageUpload(this)">
+                </label>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-white/75 mb-1">Product Name</label>
+                <input id="prodName" type="text" placeholder="e.g. Milo 1KG" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-white/75 mb-1">Quantity</label>
+                    <input id="prodQty" type="number" step="any" min="0" placeholder="0" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-white/75 mb-1">Unit</label>
+                    <input id="prodUnit" type="text" placeholder="pcs / carton / bottle" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-white/75 mb-1">Unit Cost (RM)</label>
+                    <input id="prodCost" type="number" step="0.01" min="0" placeholder="0.00" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-white/75 mb-1">Last Restocked Date</label>
+                    <input id="prodRestockDate" type="date" class="glass-input w-full rounded-2xl px-3.5 py-3 text-sm">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <button id="prodDeleteBtn" onclick="deleteProductFromModal()"
+                    class="hidden bg-red-500/20 text-red-300 border border-red-500/30 font-bold text-sm px-4 py-3 rounded-2xl">
+                    <i class="fa-regular fa-trash-can"></i>
                 </button>
-                <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex flex-col items-center text-slate-500">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-list-ul text-sm"></i></div>
-                    <span class="text-[10px] font-medium mt-0.5">Inventory</span>
+                <button onclick="saveProductModal()"
+                    class="flex-1 bg-accent text-darkbg font-extrabold text-sm py-3.5 rounded-2xl shadow-md">
+                    Save Product
                 </button>
-                <button onclick="switchTab('logs')" id="nav-logs" class="nav-btn flex flex-col items-center text-slate-500">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left text-sm"></i></div>
-                    <span class="text-[10px] font-medium mt-0.5">Logs</span>
-                </button>
-                <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center text-slate-500">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-gear text-sm"></i></div>
-                    <span class="text-[10px] font-medium mt-0.5">Profile</span>
-                </button>
-            </nav>
+            </div>
         </div>
     </div>
 
     <script>
         let authMode = 'login';
+        let currentPage = 'dashboard';
+        let stockFilter = 'all';
+        let currentStoreData = { settings: { low_stock_threshold: 3 }, inventory: [], receipts: [], hutang: [] };
+        let currentUser = {};
+        let uploadedProdImageBase64 = null;
 
+        // ==================== Sticky Nav Scroll Handler (> 80px) ====================
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('mainHeader');
+            if (!header) return;
+            if (window.scrollY > 80) header.classList.add('nav-scrolled');
+            else header.classList.remove('nav-scrolled');
+        });
+
+        // ==================== Card Spotlight & 3D Tilt Effects ====================
+        function attachCardEffects() {
+            document.querySelectorAll('.interactive-card').forEach(card => {
+                if (card.dataset.fxBound) return;
+                card.dataset.fxBound = 'true';
+
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    // Update CSS variables for radial spotlight and illuminated border
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+
+                    // Calculate 3D tilt (max 8 deg) with 1000px perspective and 1.02x scale
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -8;
+                    const rotateY = ((x - centerX) / centerX) * 8;
+
+                    card.style.transition = 'transform 80ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out';
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02) translateY(-2px)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    // Smoothly reset tilt and scale over 300ms
+                    card.style.transition = 'transform 300ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out';
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1) translateY(0)';
+                });
+            });
+        }
+
+        // ==================== Global Cascading Location (Register & Settings) ====================
+        let ALL_COUNTRIES_MAP = {};
+        let CITIES_CACHE = {};
+        let isLoadingCities = false;
+
+        const locStates = {
+            reg: {
+                country: { selected: '', alpha: 'ALL', search: '' },
+                state:   { selected: '', alpha: 'ALL', search: '' },
+                city:    { selected: '', alpha: 'ALL', search: '' },
+            },
+            set: {
+                country: { selected: '', alpha: 'ALL', search: '' },
+                state:   { selected: '', alpha: 'ALL', search: '' },
+                city:    { selected: '', alpha: 'ALL', search: '' },
+            },
+        };
+
+        function getLocEl(prefix, type, part) {
+            const p = prefix === 'set' ? 'set_' : '';
+            if (part === 'input') {
+                return document.getElementById(`${prefix}${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            }
+            return document.getElementById(`${p}${type}${part}`);
+        }
+
+        async function loadGlobalCountries() {
+            try {
+                const res = await fetch('https://countriesnow.space/api/v0.1/countries/states');
+                const json = await res.json();
+                if (!json.error && Array.isArray(json.data)) {
+                    json.data.forEach(item => {
+                        ALL_COUNTRIES_MAP[item.name] = (item.states || []).map(s => s.name).sort();
+                    });
+                }
+            } catch {
+                ALL_COUNTRIES_MAP = {
+                    "Malaysia": ["Johor", "Kedah", "Kelantan", "Kuala Lumpur", "Labuan", "Melaka", "Negeri Sembilan", "Pahang", "Penang", "Perak", "Perlis", "Putrajaya", "Sabah", "Sarawak", "Selangor", "Terengganu"],
+                    "Singapore": ["Central Region", "East Region", "North Region", "North-East Region", "West Region"],
+                };
+            }
+        }
+        loadGlobalCountries();
+
+        async function fetchCitiesForState(country, state, prefix = 'reg') {
+            if (!country || !state) return [];
+            const key = `${country}|${state}`;
+            if (CITIES_CACHE[key]) {
+                renderLocDropdown('city', prefix);
+                return CITIES_CACHE[key];
+            }
+            isLoadingCities = true;
+            renderLocDropdown('city', prefix);
+            try {
+                const res = await fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ country, state }),
+                });
+                const json = await res.json();
+                CITIES_CACHE[key] = (!json.error && Array.isArray(json.data)) ? json.data.sort() : [];
+            } catch {
+                CITIES_CACHE[key] = [];
+            } finally {
+                isLoadingCities = false;
+                renderLocDropdown('city', prefix);
+            }
+            return CITIES_CACHE[key];
+        }
+
+        function getLocList(type, prefix = 'reg') {
+            const st = locStates[prefix];
+            if (type === 'country') return Object.keys(ALL_COUNTRIES_MAP).sort();
+            if (type === 'state') return st.country.selected ? (ALL_COUNTRIES_MAP[st.country.selected] || []) : [];
+            if (type === 'city') return CITIES_CACHE[`${st.country.selected}|${st.state.selected}`] || [];
+            return [];
+        }
+
+        function renderLocDropdown(type, prefix = 'reg') {
+            const alphaBar = getLocEl(prefix, type, 'AlphaBar');
+            const optionsList = getLocEl(prefix, type, 'OptionsList');
+            if (!alphaBar || !optionsList) return;
+
+            const list = getLocList(type, prefix);
+            const st = locStates[prefix];
+            const stateObj = st[type];
+            const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+            const availableLetters = new Set(list.map(i => i[0].toUpperCase()));
+
+            alphaBar.innerHTML = letters.map(l => {
+                const hasItems = l === 'ALL' || availableLetters.has(l);
+                const isActive = stateObj.alpha === l;
+                if (!hasItems) return `<span class="w-6 h-6 flex items-center justify-center rounded-md text-[10px] font-bold text-white/20 select-none">${l}</span>`;
+                return `<button type="button" onclick="setLocAlpha('${type}', '${l}', '${prefix}')"
+                    class="${l === 'ALL' ? 'px-2' : 'w-6'} h-6 flex items-center justify-center rounded-md text-[10px] font-extrabold ${
+                        isActive ? 'bg-accent text-darkbg' : 'bg-white/10 text-white'
+                    }">${l}</button>`;
+            }).join('');
+
+            if (type === 'city' && isLoadingCities) {
+                optionsList.innerHTML = `<p class="text-white/50 py-4 text-center"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Loading cities...</p>`;
+                return;
+            }
+            const q = stateObj.search.trim().toLowerCase();
+            if (!list.length) {
+                if (type === 'country') optionsList.innerHTML = `<p class="text-white/50 py-4 text-center">Loading countries...</p>`;
+                else if (type === 'state' && !st.country.selected) optionsList.innerHTML = `<p class="text-white/45 py-4 text-center">Select a Country first.</p>`;
+                else if (type === 'city' && !st.state.selected) optionsList.innerHTML = `<p class="text-white/45 py-4 text-center">Select a State first.</p>`;
+                else if (q) optionsList.innerHTML = `<button type="button" onclick="selectLocOption('${type}', '${stateObj.search.trim().replace(/'/g, "\\'")}', '${prefix}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-accent/20 text-accent font-bold">+ Use "${stateObj.search.trim()}"</button>`;
+                else optionsList.innerHTML = `<p class="text-white/45 py-3 text-center">Type in search bar to enter manually.</p>`;
+                return;
+            }
+            const filtered = list.filter(item => (stateObj.alpha === 'ALL' || item.toUpperCase().startsWith(stateObj.alpha)) && (!q || item.toLowerCase().includes(q)));
+            if (!filtered.length) {
+                optionsList.innerHTML = q ? `<button type="button" onclick="selectLocOption('${type}', '${stateObj.search.trim().replace(/'/g, "\\'")}', '${prefix}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-accent/20 text-accent font-bold">+ Use "${stateObj.search.trim()}"</button>` : `<p class="text-white/45 py-4 text-center">No matching results</p>`;
+                return;
+            }
+            optionsList.innerHTML = filtered.map(item => {
+                const isSelected = item === stateObj.selected;
+                return `<button type="button" onclick="selectLocOption('${type}', '${item.replace(/'/g, "\\'")}', '${prefix}')"
+                    class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between ${isSelected ? 'bg-accent text-darkbg font-bold' : 'hover:bg-white/10 text-white'}">
+                    <span>${item}</span>${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                </button>`;
+            }).join('');
+        }
+
+        function setLocAlpha(type, letter, prefix = 'reg') { locStates[prefix][type].alpha = letter; renderLocDropdown(type, prefix); }
+        function onLocSearch(type, val, prefix = 'reg') { locStates[prefix][type].search = val; renderLocDropdown(type, prefix); }
+
+        function closeAllLocDropdowns() {
+            ['reg', 'set'].forEach(p => {
+                ['country', 'state', 'city'].forEach(t => getLocEl(p, t, 'DropdownPanel')?.classList.add('hidden'));
+            });
+            const profileCard = document.getElementById('settingsProfileCard');
+            if (profileCard) {
+                profileCard.classList.remove('z-50');
+                profileCard.classList.add('z-30');
+            }
+        }
+
+        function toggleLocDropdown(type, e, prefix = 'reg') {
+            e.stopPropagation();
+            const panel = getLocEl(prefix, type, 'DropdownPanel');
+            if (!panel) return;
+            const isHidden = panel.classList.contains('hidden');
+            closeAllLocDropdowns();
+            if (isHidden) {
+                if (prefix === 'set') {
+                    const profileCard = document.getElementById('settingsProfileCard');
+                    if (profileCard) {
+                        profileCard.classList.remove('z-30');
+                        profileCard.classList.add('z-50');
+                    }
+                }
+                renderLocDropdown(type, prefix);
+                panel.classList.remove('hidden');
+                setTimeout(() => getLocEl(prefix, type, 'SearchInput')?.focus(), 50);
+            }
+        }
+
+        function selectLocOption(type, value, prefix = 'reg') {
+            const st = locStates[prefix];
+            st[type].selected = value;
+            getLocEl(prefix, type, 'input').value = value;
+            getLocEl(prefix, type, 'DropdownPanel').classList.add('hidden');
+
+            if (type === 'country') {
+                st.state = { selected: '', alpha: 'ALL', search: '' };
+                st.city = { selected: '', alpha: 'ALL', search: '' };
+                getLocEl(prefix, 'state', 'input').value = '';
+                getLocEl(prefix, 'city', 'input').value = '';
+                getLocEl(prefix, 'state', 'SearchInput').value = '';
+                getLocEl(prefix, 'city', 'SearchInput').value = '';
+                renderLocDropdown('state', prefix);
+                getLocEl(prefix, 'state', 'DropdownPanel').classList.remove('hidden');
+            } else if (type === 'state') {
+                st.city = { selected: '', alpha: 'ALL', search: '' };
+                getLocEl(prefix, 'city', 'input').value = '';
+                getLocEl(prefix, 'city', 'SearchInput').value = '';
+                getLocEl(prefix, 'city', 'DropdownPanel').classList.remove('hidden');
+                fetchCitiesForState(st.country.selected, value, prefix);
+            } else {
+                closeAllLocDropdowns();
+            }
+        }
+
+        document.addEventListener('click', closeAllLocDropdowns);
+
+        // ==================== Password, DOB, Viewport & Page Switching ====================
+        function checkPasswordStrength(pw) {
+            return { len: pw.length >= 6, upper: /[A-Z]/.test(pw), num: /[0-9]/.test(pw), special: /[^A-Za-z0-9]/.test(pw) };
+        }
+        function validatePasswordUI() {
+            const r = checkPasswordStrength(document.getElementById('regPassword').value);
+            const set = (id, ok, txt) => {
+                const el = document.getElementById(id);
+                el.className = ok ? 'text-accent font-bold' : 'text-white/50';
+                el.innerHTML = `<i class="${ok ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} mr-1.5"></i>${txt}`;
+            };
+            set('rule-len', r.len, 'Min. 6 characters');
+            set('rule-upper', r.upper, 'Uppercase (A–Z)');
+            set('rule-num', r.num, 'Number (0–9)');
+            set('rule-special', r.special, 'Special char (!@#$%)');
+        }
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            const isPw = input.type === 'password';
+            input.type = isPw ? 'text' : 'password';
+            icon.className = isPw ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        }
+        function autoFormatDob(input) {
+            let v = input.value.replace(/\D/g, '').slice(0, 8);
+            input.value = v.length >= 5 ? `${v.slice(0, 4)}-${v.slice(4, 6)}${v.length > 6 ? '-' + v.slice(6) : ''}` : v;
+        }
+        function openDobPicker() {
+            const p = document.getElementById('regDobPicker');
+            if (p.showPicker) p.showPicker(); else p.click();
+        }
+        function setViewport(mode) {
+            const isMob = mode === 'mobile';
+            document.getElementById('mainContainer').classList.toggle('mobile-viewport', isMob);
+            document.getElementById('btnMobileView').className = isMob ? 'px-3 py-1.5 rounded-full bg-accent text-darkbg shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-full text-white/70 hover:text-white flex items-center gap-1.5';
+            document.getElementById('btnDesktopView').className = !isMob ? 'px-3 py-1.5 rounded-full bg-accent text-darkbg shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-full text-white/70 hover:text-white flex items-center gap-1.5';
+        }
+
+        function switchPage(page) {
+            currentPage = page;
+            ['dashboard', 'products', 'stock', 'settings'].forEach(p => {
+                document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
+                document.getElementById(`nav-${p}`).className = p === page
+                    ? 'px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm whitespace-nowrap'
+                    : 'px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap';
+            });
+            attachCardEffects();
+        }
+
+        // ==================== Authentication ====================
         function setAuthMode(mode) {
             authMode = mode;
             document.getElementById('authError').classList.add('hidden');
             const isReg = mode === 'register';
-            document.getElementById('storeNameField').classList.toggle('hidden', !isReg);
+            document.getElementById('loginFormFields').classList.toggle('hidden', isReg);
+            document.getElementById('registerFormFields').classList.toggle('hidden', !isReg);
             document.getElementById('authSubmitBtn').innerText = isReg ? 'Create Kedai Account' : 'Sign In to Kedai';
-
-            document.getElementById('tabBtnLogin').className = isReg
-                ? 'py-2 rounded-xl text-slate-500 transition'
-                : 'py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition';
-            document.getElementById('tabBtnRegister').className = isReg
-                ? 'py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition'
-                : 'py-2 rounded-xl text-slate-500 transition';
+            document.getElementById('tabBtnLogin').className = isReg ? 'py-2.5 rounded-xl text-white/70' : 'py-2.5 rounded-xl bg-accent text-darkbg shadow-sm';
+            document.getElementById('tabBtnRegister').className = isReg ? 'py-2.5 rounded-xl bg-accent text-darkbg shadow-sm' : 'py-2.5 rounded-xl text-white/70';
         }
 
         async function submitAuth() {
-            const username = document.getElementById('authUsername').value.trim();
-            const password = document.getElementById('authPassword').value.trim();
-            const store_name = document.getElementById('authStoreName').value.trim();
             const errBox = document.getElementById('authError');
             const btn = document.getElementById('authSubmitBtn');
-
             errBox.classList.add('hidden');
-            if (!username || !password) {
-                errBox.innerText = 'Please enter both username and password.';
-                errBox.classList.remove('hidden');
-                return;
+            let endpoint = '/api/login', payload = {};
+
+            if (authMode === 'login') {
+                payload = { email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value.trim() };
+            } else {
+                endpoint = '/api/register';
+                const genderEl = document.querySelector('input[name="regGender"]:checked');
+                payload = {
+                    first_name: document.getElementById('regFirstName').value.trim(),
+                    last_name: document.getElementById('regLastName').value.trim(),
+                    gender: genderEl ? genderEl.value : '',
+                    dob: document.getElementById('regDobText').value.trim(),
+                    email: document.getElementById('regEmail').value.trim(),
+                    store_name: document.getElementById('regStoreName').value.trim(),
+                    country: document.getElementById('regCountry').value.trim(),
+                    state: document.getElementById('regState').value.trim(),
+                    city: document.getElementById('regCity').value.trim(),
+                    postcode: document.getElementById('regPostcode').value.trim(),
+                    password: document.getElementById('regPassword').value.trim(),
+                    confirm_password: document.getElementById('regConfirmPassword').value.trim(),
+                };
+                const pw = checkPasswordStrength(payload.password);
+                if (!pw.len || !pw.upper || !pw.num || !pw.special) {
+                    errBox.innerText = 'Password must be at least 6 characters and include an uppercase letter (A-Z), a number (0-9), and a special character.';
+                    errBox.classList.remove('hidden'); return;
+                }
+                if (payload.password !== payload.confirm_password) {
+                    errBox.innerText = 'Password and Confirm Password do not match.';
+                    errBox.classList.remove('hidden'); return;
+                }
             }
 
-            btn.disabled = true;
-            btn.innerText = 'Please wait...';
-
+            btn.disabled = true; btn.innerText = 'Please wait...';
             try {
-                const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
-                const res = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username, password, store_name})
-                });
-                const text = await res.text();
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch {
-                    throw new Error(`Server returned HTTP ${res.status}. Make sure app.py is restarted!`);
-                }
-
-                if (res.ok && data.status === 'success') {
-                    enterApp(data.username, data.store_name);
-                } else {
-                    errBox.innerText = data.error || 'Authentication failed';
-                    errBox.classList.remove('hidden');
-                }
+                const res = await fetch(endpoint, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') enterApp(data);
+                else { errBox.innerText = data.error || 'Authentication failed'; errBox.classList.remove('hidden'); }
             } catch (err) {
-                errBox.innerText = err.message;
-                errBox.classList.remove('hidden');
+                errBox.innerText = err.message; errBox.classList.remove('hidden');
             } finally {
-                btn.disabled = false;
-                btn.innerText = authMode === 'register' ? 'Create Kedai Account' : 'Sign In to Kedai';
+                btn.disabled = false; btn.innerText = authMode === 'register' ? 'Create Kedai Account' : 'Sign In to Kedai';
             }
         }
 
         async function demoLogin() {
-            const res = await fetch('/api/login', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({username: 'demo_kedai', password: 'demo1234'})
-            });
+            const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: 'demo@settlelah.my', password: 'Demo@1234'}) });
             const data = await res.json();
-            if (res.ok) enterApp(data.username, data.store_name);
+            if (res.ok) enterApp(data);
         }
 
         async function logout() {
             await fetch('/api/logout', {method: 'POST'});
             document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('mainNavLinks').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('authPassword').value = '';
         }
 
-        function enterApp(username, storeName) {
+        async function enterApp(userData) {
+            currentUser = userData;
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('headerStoreName').innerText = storeName;
-            document.getElementById('profileStoreName').innerText = storeName;
-            document.getElementById('profileUsername').innerText = '@' + username;
-            document.getElementById('avatarInitials').innerText = storeName.slice(0, 2).toUpperCase();
-            switchTab('home');
+            document.getElementById('mainNavLinks').classList.remove('hidden');
+            document.getElementById('welcomeHeading').innerText = userData.store_name || 'My Kedai';
+            switchPage('dashboard');
+            await loadProfileFields();
             loadAll();
+        }
+
+        async function loadProfileFields() {
+            const res = await fetch('/api/me');
+            const u = await res.json();
+            if (!u.logged_in) return;
+            currentUser = u;
+            document.getElementById('setFirstName').value = u.first_name || '';
+            document.getElementById('setLastName').value = u.last_name || '';
+            document.getElementById('setEmail').value = u.email || '';
+            document.getElementById('setCountry').value = u.country || '';
+            document.getElementById('setState').value = u.state || '';
+            document.getElementById('setCity').value = u.city || '';
+            document.getElementById('setPostcode').value = u.postcode || '';
+            document.getElementById('setStoreName').value = u.store_name || '';
+
+            locStates.set.country.selected = u.country || '';
+            locStates.set.state.selected = u.state || '';
+            locStates.set.city.selected = u.city || '';
+            if (u.country && u.state) fetchCitiesForState(u.country, u.state, 'set');
+        }
+
+        async function saveProfile() {
+            const payload = {
+                first_name: document.getElementById('setFirstName').value.trim(),
+                last_name: document.getElementById('setLastName').value.trim(),
+                email: document.getElementById('setEmail').value.trim(),
+                country: document.getElementById('setCountry').value.trim(),
+                state: document.getElementById('setState').value.trim(),
+                city: document.getElementById('setCity').value.trim(),
+                postcode: document.getElementById('setPostcode').value.trim(),
+            };
+            const res = await fetch('/api/profile/update', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload),
+            });
+            const result = await res.json();
+            if (res.ok && result.status === 'success') {
+                currentUser = result.user;
+                alert('Profile updated successfully!');
+            } else {
+                alert(result.error || 'Failed to update profile.');
+            }
         }
 
         async function checkSession() {
             const res = await fetch('/api/me');
             const data = await res.json();
-            if (data.logged_in) {
-                enterApp(data.username, data.store_name);
-            }
+            if (data.logged_in) enterApp(data);
+            attachCardEffects();
         }
 
-        function switchTab(tabName) {
-            ['home', 'inventory', 'logs', 'profile'].forEach(t => {
-                document.getElementById('tab-' + t).classList.add('hidden');
-            });
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
-
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-emerald-700', 'text-slate-500'));
-            const activeNav = document.getElementById('nav-' + tabName);
-            if (activeNav) activeNav.classList.replace('text-slate-500', 'text-emerald-700');
-        }
-
-        function toggleTextBox(forceOpen = false) {
-            const box = document.getElementById('textInputWrapper');
-            if (forceOpen) box.classList.remove('hidden');
-            else box.classList.toggle('hidden');
-        }
-
+        // ==================== Data Loading & Rendering ====================
         async function loadAll() {
             const res = await fetch('/api/data');
             if (res.status === 401) return logout();
-            const data = await res.json();
-            renderAll(data);
+            currentStoreData = await res.json();
+            document.getElementById('setLowThreshold').value = currentStoreData.settings?.low_stock_threshold ?? 3;
+            renderAll();
         }
 
-        function renderAll(data) {
-            const items = data.inventory || [];
-            const receipts = data.receipts || [];
-            const lowCount = items.filter(i => i.qty <= 3).length;
+        function renderAll() {
+            const { inventory = [], receipts = [], hutang = [], settings = {} } = currentStoreData;
+            const threshold = settings.low_stock_threshold ?? 3;
 
-            const total = receipts.reduce((sum, r) => sum + (r.total || 0), 0);
-            document.getElementById('totalSpend').innerText = `RM ${total.toFixed(2)}`;
-            document.getElementById('activeCount').innerText = `Active Inventory: ${items.length} items`;
-            document.getElementById('lowStockSub').innerText = `${lowCount} items alert`;
-            document.getElementById('bellDot').classList.toggle('hidden', lowCount === 0);
+            const totalSpend = receipts.reduce((s, r) => s + (r.total || 0), 0);
+            const lowItems = inventory.filter(i => i.qty <= threshold);
+            const hikeItems = inventory.filter(i => i.price_alert);
+            const unpaidHutang = hutang.filter(h => !h.paid);
+            const totalHutangAmt = unpaidHutang.reduce((s, h) => s + (h.amount || 0), 0);
 
-            const list = document.getElementById('inventoryList');
+            document.getElementById('kpiSpend').innerText = `RM ${totalSpend.toFixed(2)}`;
+            document.getElementById('kpiReceipts').innerText = `${receipts.length} bills logged`;
+            document.getElementById('kpiLowStock').innerText = `${lowItems.length} Low`;
+            document.getElementById('kpiTotalSkus').innerText = `${inventory.length} total products`;
+            document.getElementById('kpiPriceAlerts').innerText = `${hikeItems.length} Hikes`;
+            document.getElementById('kpiHutang').innerText = `RM ${totalHutangAmt.toFixed(2)}`;
+            document.getElementById('kpiHutangCount').innerText = `${unpaidHutang.length} pending tabs`;
+
+            renderMiniChart(receipts);
+            renderHutang(unpaidHutang);
+            renderLogs(receipts);
+            renderProductsPage();
+            renderStockPage();
+            attachCardEffects();
+        }
+
+        function renderMiniChart(receipts) {
+            const chartEl = document.getElementById('miniChart');
+            const recent = [...receipts].slice(0, 6).reverse();
+            if (!recent.length) { chartEl.innerHTML = `<p class="text-sm text-white/45 w-full text-center self-center">No spend data yet</p>`; return; }
+            const maxVal = Math.max(...recent.map(r => r.total || 1), 1);
+            chartEl.innerHTML = recent.map((r, idx) => {
+                const pct = Math.max(20, Math.round(((r.total || 0) / maxVal) * 100));
+                const isLatest = idx === recent.length - 1;
+                const label = (r.time || '').slice(5, 10) || `#${idx + 1}`;
+                return `
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                        <span class="text-xs font-bold text-white/75">RM${Math.round(r.total || 0)}</span>
+                        <div class="w-full max-w-[42px] rounded-t-xl ${isLatest ? 'bg-accent' : 'bg-white/30'}" style="height: ${pct}%"></div>
+                        <span class="text-xs text-white/55 font-medium">${label}</span>
+                    </div>`;
+            }).join('');
+        }
+
+        // ==================== PAGE 2: PRODUCTS ====================
+        function renderProductsPage() {
+            const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+            const threshold = currentStoreData.settings?.low_stock_threshold ?? 3;
+            const items = (currentStoreData.inventory || []).filter(i => !q || i.item.toLowerCase().includes(q));
+            const grid = document.getElementById('productGrid');
+
             if (!items.length) {
-                list.innerHTML = `<p class="text-slate-400 py-6 text-center text-xs">No items in stock yet.</p>`;
-            } else {
-                list.innerHTML = items.map(i => `
-                    <div class="py-3 flex justify-between items-center">
-                        <div>
-                            <p class="font-semibold text-slate-800">${i.item}</p>
-                            <p class="text-xs text-slate-400">${i.qty} ${i.unit}
-                                ${i.qty <= 3 ? '<span class="ml-1.5 bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Low Stock</span>' : ''}
-                            </p>
-                        </div>
-                        <button onclick="sellOne('${i.item.replace(/'/g, "\\'")}')"
-                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl">
-                            -1 Sold
-                        </button>
-                    </div>
-                `).join('');
+                grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-12 text-center text-white/60 text-base">
+                    No products found. Click <strong>+ Add Product</strong> at the top right to add your first item!
+                </div>`;
+                return;
             }
 
-            const logs = document.getElementById('receiptLogs');
-            if (!receipts.length) {
-                logs.innerHTML = `<p class="text-slate-400 py-6 text-center text-xs bg-white rounded-3xl">No receipts recorded yet.</p>`;
-            } else {
-                logs.innerHTML = receipts.map(r => `
-                    <div class="p-4 bg-white rounded-2xl shadow-sm flex justify-between items-start">
-                        <div class="pr-3">
-                            <p class="font-semibold text-xs text-slate-800">${r.raw}</p>
-                            <p class="text-[11px] text-slate-400 mt-1">${r.time} · ${r.items.length} item(s)</p>
+            grid.innerHTML = items.map(p => {
+                const isLow = p.qty <= threshold;
+                const imgHtml = p.image
+                    ? `<img src="${p.image}" alt="${p.item}" class="max-h-40 w-auto object-contain mx-auto">`
+                    : `<div class="flex flex-col items-center justify-center text-darkbg/30">
+                           <i class="fa-solid fa-box-open text-4xl mb-1.5"></i>
+                           <span class="text-xs font-semibold">No Photo</span>
+                       </div>`;
+
+                return `
+                    <div class="glass-card interactive-card rounded-[2rem] p-5 flex flex-col justify-between">
+                        <div class="text-center mb-3 relative">
+                            <h3 class="text-xl font-extrabold tracking-tight text-white truncate px-2">${p.item}</h3>
+                            ${isLow ? '<span class="inline-block mt-1 bg-red-500/80 text-white text-xs font-bold px-3 py-0.5 rounded-full">Low Stock</span>' : ''}
+                            ${p.price_alert ? `<span class="inline-block mt-1 ml-1 bg-accent text-darkbg text-xs font-extrabold px-3 py-0.5 rounded-full">Cost ${p.price_alert}</span>` : ''}
                         </div>
-                        <span class="font-bold text-xs text-emerald-700 whitespace-nowrap">RM ${Number(r.total).toFixed(2)}</span>
+
+                        <div class="bg-white/95 rounded-[1.5rem] h-48 p-4 flex items-center justify-center shadow-inner mb-4">
+                            ${imgHtml}
+                        </div>
+
+                        <div class="flex items-center justify-between px-1 mb-3.5 text-base font-bold text-white">
+                            <span class="truncate">Restock: <span class="font-semibold text-white/70">${p.last_restocked || '-'}</span></span>
+                            <span class="whitespace-nowrap ml-2 text-accent">${p.qty}${p.unit}</span>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <button onclick="quickRestockProduct(${p.id}, '${p.item.replace(/'/g, "\\'")}')"
+                                class="w-full bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-full shadow-sm">
+                                Restock
+                            </button>
+                            <button onclick="openProductModal(${p.id})"
+                                class="w-full bg-accent text-darkbg font-extrabold text-base py-3.5 rounded-full shadow-md">
+                                Edit
+                            </button>
+                        </div>
                     </div>
-                `).join('');
+                `;
+            }).join('');
+
+            attachCardEffects();
+        }
+
+        // ==================== Product Add / Edit Modal ====================
+        function openProductModal(prodId = null) {
+            uploadedProdImageBase64 = null;
+            document.getElementById('prodImageFile').value = '';
+            const preview = document.getElementById('prodImagePreview');
+            const placeholder = document.getElementById('prodImagePlaceholder');
+            const delBtn = document.getElementById('prodDeleteBtn');
+
+            if (prodId) {
+                const p = (currentStoreData.inventory || []).find(i => i.id === prodId);
+                if (!p) return;
+                document.getElementById('productModalTitle').innerText = 'Edit Product';
+                document.getElementById('prodEditId').value = p.id;
+                document.getElementById('prodName').value = p.item;
+                document.getElementById('prodQty').value = p.qty;
+                document.getElementById('prodUnit').value = p.unit || 'pcs';
+                document.getElementById('prodCost').value = p.last_unit_price || '';
+                document.getElementById('prodRestockDate').value = p.last_restocked || new Date().toISOString().slice(0, 10);
+                delBtn.classList.remove('hidden');
+
+                if (p.image) {
+                    preview.src = p.image;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                } else {
+                    preview.classList.add('hidden');
+                    placeholder.classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('productModalTitle').innerText = 'Add Product';
+                document.getElementById('prodEditId').value = '';
+                document.getElementById('prodName').value = '';
+                document.getElementById('prodQty').value = '1';
+                document.getElementById('prodUnit').value = 'pcs';
+                document.getElementById('prodCost').value = '';
+                document.getElementById('prodRestockDate').value = new Date().toISOString().slice(0, 10);
+                delBtn.classList.add('hidden');
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        function handleProductImageUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 480;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    uploadedProdImageBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                    const preview = document.getElementById('prodImagePreview');
+                    preview.src = uploadedProdImageBase64;
+                    preview.classList.remove('hidden');
+                    document.getElementById('prodImagePlaceholder').classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        async function saveProductModal() {
+            const editId = document.getElementById('prodEditId').value;
+            const payload = {
+                item: document.getElementById('prodName').value.trim(),
+                qty: parseFloat(document.getElementById('prodQty').value) || 0,
+                unit: document.getElementById('prodUnit').value.trim() || 'pcs',
+                last_unit_price: parseFloat(document.getElementById('prodCost').value) || 0,
+                last_restocked: document.getElementById('prodRestockDate').value,
+            };
+            if (!payload.item) return alert('Please enter product name.');
+            if (uploadedProdImageBase64 !== null) payload.image = uploadedProdImageBase64;
+
+            const endpoint = editId ? '/api/products/edit' : '/api/products/add';
+            if (editId) payload.id = Number(editId);
+
+            const res = await fetch(endpoint, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+            const result = await res.json();
+            if (res.ok && result.status === 'success') {
+                currentStoreData = result.data;
+                renderAll();
+                closeProductModal();
+            } else {
+                alert(result.error || 'Failed to save product.');
+            }
+        }
+
+        async function deleteProductFromModal() {
+            const editId = Number(document.getElementById('prodEditId').value);
+            if (!confirm('Delete this product permanently?')) return;
+            const res = await fetch('/api/inventory/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: editId}) });
+            const result = await res.json();
+            if (res.ok) { currentStoreData = result.data; renderAll(); closeProductModal(); }
+        }
+
+        async function quickRestockProduct(id, name) {
+            const qtyStr = prompt(`How many units of "${name}" did you restock?`, "5");
+            if (qtyStr === null) return;
+            const add_qty = parseFloat(qtyStr);
+            if (isNaN(add_qty) || add_qty <= 0) return alert('Please enter a valid positive number.');
+            const costStr = prompt(`Total supplier cost in RM (optional, leave 0 to skip):`, "0");
+            const total_cost = parseFloat(costStr) || 0;
+
+            const res = await fetch('/api/products/restock', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id, add_qty, total_cost }),
+            });
+            const result = await res.json();
+            if (res.ok) { currentStoreData = result.data; renderAll(); }
+        }
+
+        // ==================== PAGE 3: STOCK CONTROL ====================
+        function setStockFilter(f) {
+            stockFilter = f;
+            ['all', 'low', 'hike'].forEach(k => {
+                document.getElementById(`sf-${k}`).className = k === f
+                    ? 'px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm'
+                    : 'px-4 py-1.5 rounded-full text-white/65';
+            });
+            renderStockPage();
+        }
+
+        function renderStockPage() {
+            const q = (document.getElementById('stockSearchInput')?.value || '').trim().toLowerCase();
+            const threshold = currentStoreData.settings?.low_stock_threshold ?? 3;
+            let items = (currentStoreData.inventory || []).filter(i => !q || i.item.toLowerCase().includes(q));
+            if (stockFilter === 'low') items = items.filter(i => i.qty <= threshold);
+            if (stockFilter === 'hike') items = items.filter(i => i.price_alert);
+
+            const el = document.getElementById('stockList');
+            if (!items.length) { el.innerHTML = `<p class="text-white/50 py-10 text-center text-sm">No stock items match this filter.</p>`; return; }
+
+            el.innerHTML = items.map(i => {
+                const cost = Number(i.last_unit_price || 0);
+                const suggested = cost > 0 ? (cost * 1.2).toFixed(2) : null;
+                return `
+                    <div class="py-4 flex flex-wrap justify-between items-center gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold text-base sm:text-lg text-white">${i.item}</span>
+                                ${i.qty <= threshold ? '<span class="bg-red-500/25 text-red-300 text-xs font-bold px-2.5 py-0.5 rounded-full">Low Stock</span>' : ''}
+                                ${i.price_alert ? `<span class="bg-accent/25 text-accent text-xs font-bold px-2.5 py-0.5 rounded-full">Cost ${i.price_alert}</span>` : ''}
+                            </div>
+                            <p class="text-sm text-white/65">
+                                Stock: <strong class="text-white">${i.qty} ${i.unit}</strong> · Last Restocked: ${i.last_restocked || '-'}
+                                ${suggested ? ` · <span class="text-accent font-semibold">Suggested Retail: RM${suggested}</span>` : ''}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="adjustStock(${i.id}, -1)" class="w-9 h-9 rounded-full bg-white/10 text-white font-bold text-sm">-1</button>
+                            <button onclick="adjustStock(${i.id}, 1)" class="w-9 h-9 rounded-full bg-accent text-darkbg font-bold text-sm">+1</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // ==================== Hutang, Logs, Settings, Voice & AI ====================
+        function renderHutang(unpaidHutang) {
+            const el = document.getElementById('hutangList');
+            if (!unpaidHutang.length) { el.innerHTML = `<p class="text-white/50 py-6 text-center text-sm">All customer tabs settled!</p>`; return; }
+            el.innerHTML = unpaidHutang.map(h => `
+                <div class="p-4 bg-white/5 border border-white/10 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <p class="font-bold text-sm sm:text-base text-white">${h.customer} <span class="text-accent font-extrabold ml-1.5">RM ${Number(h.amount).toFixed(2)}</span></p>
+                        <p class="text-xs sm:text-sm text-white/60 mt-0.5">${h.items} · ${h.date}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick='remindHutang(${JSON.stringify(h)})' class="bg-accent text-darkbg text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full"><i class="fa-brands fa-whatsapp mr-1"></i>Remind</button>
+                        <button onclick="settleHutang(${h.id})" class="bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full">Paid ✓</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderLogs(receipts) {
+            const el = document.getElementById('receiptLogs');
+            if (!receipts.length) { el.innerHTML = `<p class="text-white/50 py-6 text-center text-sm">No receipts logged yet.</p>`; return; }
+            el.innerHTML = receipts.map(r => `
+                <div class="p-4 bg-white/5 border border-white/10 rounded-2xl flex justify-between items-start gap-3">
+                    <div>
+                        <p class="font-semibold text-sm text-white">${r.raw}</p>
+                        <p class="text-xs text-white/50 mt-1">${r.time}</p>
+                    </div>
+                    <span class="font-extrabold text-sm text-accent whitespace-nowrap">RM ${Number(r.total).toFixed(2)}</span>
+                </div>`).join('');
+        }
+
+        async function saveSettings() {
+            const store_name = document.getElementById('setStoreName').value.trim();
+            const low_stock_threshold = parseInt(document.getElementById('setLowThreshold').value) || 3;
+            const res = await fetch('/api/settings/update', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ store_name, low_stock_threshold }) });
+            const result = await res.json();
+            if (res.ok) {
+                currentStoreData = result.data;
+                document.getElementById('welcomeHeading').innerText = result.store_name;
+                renderAll();
+                alert('Settings saved!');
+            }
+        }
+
+        function startVoiceInput() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return alert('Voice input is best supported on Chrome or Edge.');
+            const rec = new SR(); rec.lang = 'en-MY';
+            const btn = document.getElementById('voiceBtn');
+            btn.className = 'w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center animate-pulse';
+            rec.onresult = (e) => {
+                const box = document.getElementById('smartInput');
+                box.value = box.value ? `${box.value}, ${e.results[0][0].transcript}` : e.results[0][0].transcript;
+            };
+            rec.onend = () => { btn.className = 'w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center'; };
+            rec.start();
+        }
+
+        async function submitSmartEntry() {
+            const text = document.getElementById('smartInput').value.trim();
+            const btn = document.getElementById('smartSubmitBtn');
+            if (!text) return alert('Please type or speak a daily note first.');
+            btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Analyzing...</span>`;
+            try {
+                const res = await fetch('/api/smart-entry', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text}) });
+                const result = await res.json();
+                if (res.ok && result.status === 'success') { document.getElementById('smartInput').value = ''; currentStoreData = result.data; renderAll(); }
+                else alert('Error: ' + (result.error || 'Failed to parse input'));
+            } finally {
+                btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Process with ILMUcode</span>`;
             }
         }
 
         async function uploadReceiptImage(input) {
             if (!input.files || !input.files[0]) return;
-            const label = document.getElementById('uploadLabel');
-            label.innerText = "Scanning receipt with ILMUcode...";
-
-            const formData = new FormData();
-            formData.append("image", input.files[0]);
-
+            const icon = document.getElementById('uploadIcon');
+            icon.className = 'fa-solid fa-spinner fa-spin text-sm';
+            const fd = new FormData(); fd.append('image', input.files[0]);
             try {
-                const res = await fetch('/api/scan-receipt-image', { method: 'POST', body: formData });
+                const res = await fetch('/api/scan-receipt-image', {method: 'POST', body: fd});
                 const result = await res.json();
-                if (result.status === "success") {
-                    renderAll(result.data);
-                    alert(`Imported ${result.items.length} item(s) from receipt!`);
-                } else {
-                    alert("Scan note: " + (result.error || "Could not scan image. Try text entry below."));
-                }
-            } finally {
-                label.innerText = "Take Photo / Upload Receipt";
-                input.value = "";
-            }
+                if (res.ok && result.status === 'success') { currentStoreData = result.data; renderAll(); alert('Receipt scanned!'); }
+                else alert('Scan note: ' + (result.error || 'Try text or voice entry.'));
+            } finally { icon.className = 'fa-solid fa-camera text-sm'; input.value = ''; }
         }
 
-        async function submitReceiptText() {
-            const text = document.getElementById('receiptInput').value;
-            const btn = document.getElementById('submitTextBtn');
-            if (!text.trim()) return alert("Please enter receipt text.");
-            btn.innerText = "Parsing...";
-            btn.disabled = true;
-
-            try {
-                const res = await fetch('/api/parse-receipt', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({text})
-                });
-                const result = await res.json();
-                if (result.status === "success") {
-                    document.getElementById('receiptInput').value = "";
-                    renderAll(result.data);
-                } else {
-                    alert("Error: " + result.error);
-                }
-            } finally {
-                btn.innerText = "Process Text with ILMUcode";
-                btn.disabled = false;
-            }
-        }
-
-        async function sellOne(itemName) {
-            const res = await fetch('/api/sell-item', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({item: itemName})
-            });
+        async function adjustStock(id, delta) {
+            const res = await fetch('/api/inventory/update', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, delta}) });
             const result = await res.json();
-            renderAll(result.data);
+            if (res.ok) { currentStoreData = result.data; renderAll(); }
         }
 
-        async function generateRestock() {
-            switchTab('home');
-            const btn = document.getElementById('restockQuickBtn');
-            btn.style.opacity = "0.7";
-            try {
-                const resData = await fetch('/api/data');
-                const data = await resData.json();
-                const lowItems = (data.inventory || []).filter(i => i.qty <= 3);
-
-                const res = await fetch('/api/restock-msg', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({items: lowItems})
-                });
-                const result = await res.json();
-                document.getElementById('restockText').innerText = result.message;
-                document.getElementById('restockBox').classList.remove('hidden');
-            } finally {
-                btn.style.opacity = "1";
-            }
+        async function settleHutang(id) {
+            const res = await fetch('/api/settle-hutang', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id}) });
+            const result = await res.json();
+            if (res.ok) { currentStoreData = result.data; renderAll(); }
         }
 
-        function copyRestock() {
-            navigator.clipboard.writeText(document.getElementById('restockText').innerText);
-            alert("Copied to clipboard!");
+        async function generateDailyInsight() {
+            const box = document.getElementById('insightBox');
+            const textEl = document.getElementById('insightText');
+            box.classList.remove('hidden'); textEl.innerText = 'Generating daily store briefing with ILMUcode...';
+            const res = await fetch('/api/daily-insight', {method: 'POST'});
+            const data = await res.json();
+            textEl.innerText = data.insight || data.error || 'Could not generate briefing.';
         }
 
-        function openWhatsApp() {
-            const msg = encodeURIComponent(document.getElementById('restockText').innerText);
-            window.open(`https://wa.me/?text=${msg}`, '_blank');
+        async function generateRestockWA() {
+            switchPage('stock');
+            const threshold = currentStoreData.settings?.low_stock_threshold ?? 3;
+            const lowItems = (currentStoreData.inventory || []).filter(i => i.qty <= threshold);
+            document.getElementById('waBoxTitle').innerText = 'Supplier Restock Order (WhatsApp)';
+            document.getElementById('waText').innerText = 'Drafting bilingual order with ILMUcode...';
+            document.getElementById('waBox').classList.remove('hidden');
+            const res = await fetch('/api/generate-whatsapp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type: 'restock', payload: lowItems}) });
+            const result = await res.json();
+            document.getElementById('waText').innerText = result.message;
         }
+
+        async function remindHutang(hutangObj) {
+            switchPage('stock');
+            document.getElementById('waBoxTitle').innerText = `Hutang Reminder for ${hutangObj.customer}`;
+            document.getElementById('waText').innerText = 'Drafting polite reminder with ILMUcode...';
+            document.getElementById('waBox').classList.remove('hidden');
+            const res = await fetch('/api/generate-whatsapp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type: 'hutang', payload: hutangObj}) });
+            const result = await res.json();
+            document.getElementById('waText').innerText = result.message;
+        }
+
+        function copyWA() { navigator.clipboard.writeText(document.getElementById('waText').innerText); alert('Copied!'); }
+        function openWA() { window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('waText').innerText)}`, '_blank'); }
 
         checkSession();
     </script>
 </body>
-</html>
+</html> 
