@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -23,38 +23,79 @@
         }
     </script>
     <style>
-        body {
-            background-color: #191818;
-            color: #F3F4F6;
-            font-family: 'Bebas Neue', sans-serif;
-            letter-spacing: 0.04em;
-            -webkit-font-smoothing: antialiased;
-        }
-        .tracking-tight {
-            letter-spacing: 0.03em !important;
+        :root {
+            --bg-base: #191818;
+            --text-primary: #F3F4F6;
+            --text-muted: rgba(243, 244, 246, 0.62);
+            --accent-color: #90a3f6;
+            --accent-contrast: #191818;
+            --nav-bg: rgba(25, 24, 24, 0.72);
+            --nav-scrolled-bg: rgba(25, 24, 24, 0.90);
+            --nav-border: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(28, 28, 30, 0.72);
+            --card-border: rgba(255, 255, 255, 0.11);
+            --card-hover-border: rgba(144, 163, 246, 0.45);
+            --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+            --input-bg: rgba(255, 255, 255, 0.06);
+            --input-border: rgba(255, 255, 255, 0.14);
+            --input-placeholder: rgba(255, 255, 255, 0.38);
+            --dropdown-bg: #201f24;
+            --overlay-bg: rgba(25, 24, 24, 0.54);
         }
 
-        /* Lightly frosted wallpaper layer so outlines remain clearly visible */
+        html.light-theme {
+            --bg-base: #FFFFFF;
+            --text-primary: #14171F;
+            --text-muted: rgba(20, 23, 31, 0.62);
+            --accent-color: #4F67E3;
+            --accent-contrast: #FFFFFF;
+            --nav-bg: rgba(255, 255, 255, 0.82);
+            --nav-scrolled-bg: rgba(255, 255, 255, 0.94);
+            --nav-border: rgba(20, 23, 31, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.86);
+            --card-border: rgba(20, 23, 31, 0.09);
+            --card-hover-border: rgba(79, 103, 227, 0.4);
+            --card-shadow: 0 8px 24px rgba(20, 23, 31, 0.06);
+            --input-bg: rgba(248, 250, 252, 0.95);
+            --input-border: rgba(20, 23, 31, 0.14);
+            --input-placeholder: rgba(20, 23, 31, 0.42);
+            --dropdown-bg: #FFFFFF;
+            --overlay-bg: rgba(255, 255, 255, 0.82);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 200ms ease, color 200ms ease;
+        }
+
+        /* Reserve display font strictly for KPI metrics */
+        .font-display {
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.04em;
+        }
+
+        /* Clean frosted wallpaper layer without neon gradient blobs */
         .wallpaper-layer {
             position: fixed;
             inset: -10px;
             z-index: -2;
-            background-color: #191818;
-            background-image:
-                radial-gradient(circle at 18% 20%, rgba(144, 163, 246, 0.14), transparent 40%),
-                radial-gradient(circle at 82% 78%, rgba(144, 163, 246, 0.10), transparent 45%),
-                url('/api/bg-wallpaper');
+            background-color: var(--bg-base);
+            background-image: url('/api/bg-wallpaper');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            filter: blur(4px) saturate(115%);
+            filter: blur(4px);
             transform: scale(1.02);
         }
         .wallpaper-overlay {
             position: fixed;
             inset: 0;
             z-index: -1;
-            background: rgba(25, 24, 24, 0.48);
+            background: var(--overlay-bg);
+            transition: background-color 200ms ease;
         }
 
         /* Sticky shrinking navigation bar */
@@ -62,22 +103,20 @@
             position: sticky;
             top: 0;
             z-index: 40;
-            height: 80px;
-            background: rgba(25, 24, 24, 0.58);
-            backdrop-filter: saturate(180%) blur(14px);
-            -webkit-backdrop-filter: saturate(180%) blur(14px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            transition: height 200ms ease, background-color 200ms ease, box-shadow 200ms ease, backdrop-filter 200ms ease;
+            height: 76px;
+            background: var(--nav-bg);
+            backdrop-filter: saturate(160%) blur(14px);
+            -webkit-backdrop-filter: saturate(160%) blur(14px);
+            border-bottom: 1px solid var(--nav-border);
+            transition: height 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
         }
         .sticky-nav.nav-scrolled {
-            height: 64px;
-            background: rgba(34, 33, 38, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+            height: 62px;
+            background: var(--nav-scrolled-bg);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
         }
 
-        /* Global button hover effect: lift 2px, deeper shadow, 8% darker background, 150ms ease-out */
+        /* Crisp, grounded button hover effect */
         button,
         .btn-interactive {
             cursor: pointer;
@@ -85,108 +124,66 @@
         }
         button:hover:not(:disabled),
         .btn-interactive:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.5);
-            filter: brightness(0.92);
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.22);
+            filter: brightness(0.94);
         }
 
-        /* Dark frosted glassmorphism card styling */
+        /* Frosted glassmorphism card */
         .glass-card {
-            background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: saturate(160%) blur(20px);
-            -webkit-backdrop-filter: saturate(160%) blur(20px);
-            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.38);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: var(--card-bg);
+            backdrop-filter: saturate(150%) blur(18px);
+            -webkit-backdrop-filter: saturate(150%) blur(18px);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--card-border);
+            transition: background-color 200ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease-out;
         }
 
-        /* Dark glass input styling */
+        /* Subtle hover lift only for clickable cards (KPIs & Products) */
+        .card-hoverable {
+            cursor: pointer;
+        }
+        .card-hoverable:hover {
+            transform: translateY(-2px);
+            border-color: var(--card-hover-border);
+            box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.24);
+        }
+
+        /* Glass input styling */
         .glass-input {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #F3F4F6;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            transition: background-color 150ms ease, border-color 150ms ease;
         }
         .glass-input::placeholder {
-            color: rgba(255, 255, 255, 0.38);
+            color: var(--input-placeholder);
         }
         .glass-input:focus {
             outline: none;
-            border-color: #90a3f6;
-            background: rgba(255, 255, 255, 0.11);
+            border-color: var(--accent-color);
         }
 
-        /* Interactive card: hover lift, cursor spotlight (240px, 15% opacity), border glow, and 3D tilt */
-        .interactive-card {
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-            transform-style: preserve-3d;
-            will-change: transform, box-shadow;
-            transition: transform 300ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out;
+        /* Theme helper classes */
+        .accent-btn {
+            background-color: var(--accent-color);
+            color: var(--accent-contrast);
         }
-        .interactive-card:hover {
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+        .accent-text {
+            color: var(--accent-color);
         }
-        .interactive-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 200ms ease-out;
-            background: radial-gradient(
-                240px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
-                rgba(144, 163, 246, 0.15),
-                transparent 75%
-            );
-            z-index: 2;
+        .muted-text {
+            color: var(--text-muted);
         }
-        .interactive-card::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1.5px;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 200ms ease-out;
-            background: radial-gradient(
-                240px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
-                rgba(144, 163, 246, 0.85),
-                transparent 70%
-            );
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask-composite: exclude;
-            z-index: 3;
-        }
-        .interactive-card:hover::before,
-        .interactive-card:hover::after {
-            opacity: 1;
-        }
-
-        /* Mobile viewport simulator frame */
-        .mobile-viewport {
-            max-width: 430px !important;
-            margin: 1.25rem auto !important;
-            border: 10px solid #2b2a2a;
-            border-radius: 2.75rem;
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8);
-            overflow-x: hidden;
-            background-color: rgba(25, 24, 24, 0.88);
-        }
-        .mobile-viewport .desktop-grid,
-        .mobile-viewport .kpi-grid,
-        .mobile-viewport .product-grid,
-        .mobile-viewport .reg-two-col {
-            grid-template-columns: 1fr !important;
+        .dropdown-surface {
+            background-color: var(--dropdown-bg);
+            border: 1px solid var(--card-border);
         }
     </style>
 </head>
-<body class="bg-darkbg text-white min-h-screen relative">
+<body class="min-h-screen relative">
 
-    <!-- Blurred Frosted Glass Wallpaper Layers -->
+    <!-- Frosted Wallpaper Layers -->
     <div class="wallpaper-layer"></div>
     <div class="wallpaper-overlay"></div>
 
@@ -196,38 +193,38 @@
             <!-- Brand -->
             <div onclick="switchPage('dashboard')" class="flex items-center gap-3 shrink-0 cursor-pointer">
                 <img src="/api/brand-logo" alt="SettleLah Logo"
-                    class="w-10 h-10 rounded-2xl object-cover border border-white/15 shadow-sm">
-                <span class="font-bold text-lg tracking-tight text-white hidden sm:inline">SettleLah</span>
+                    class="w-10 h-10 rounded-xl object-cover border border-white/15 shadow-sm">
+                <span class="font-bold text-lg tracking-tight hidden sm:inline">SettleLah</span>
             </div>
 
-            <!-- Primary Page Navigation (visible after login) -->
-            <nav id="mainNavLinks" class="hidden bg-white/5 border border-white/10 p-1.5 rounded-full flex items-center gap-1 text-xs sm:text-sm font-semibold overflow-x-auto">
-                <button onclick="switchPage('dashboard')" id="nav-dashboard" class="px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm whitespace-nowrap">
+            <!-- Primary Page Navigation -->
+            <nav id="mainNavLinks" class="hidden glass-card p-1 rounded-full flex items-center gap-1 text-xs sm:text-sm font-semibold overflow-x-auto !shadow-none">
+                <button onclick="switchPage('dashboard')" id="nav-dashboard" class="px-4 py-1.5 rounded-full accent-btn shadow-sm whitespace-nowrap">
                     Dashboard
                 </button>
-                <button onclick="switchPage('products')" id="nav-products" class="px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap">
+                <button onclick="switchPage('products')" id="nav-products" class="px-4 py-1.5 rounded-full muted-text hover:opacity-100 whitespace-nowrap">
                     Products
                 </button>
-                <button onclick="switchPage('stock')" id="nav-stock" class="px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap">
+                <button onclick="switchPage('stock')" id="nav-stock" class="px-4 py-1.5 rounded-full muted-text hover:opacity-100 whitespace-nowrap">
                     Stock
                 </button>
-                <button onclick="switchPage('settings')" id="nav-settings" class="px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap">
+                <button onclick="switchPage('settings')" id="nav-settings" class="px-4 py-1.5 rounded-full muted-text hover:opacity-100 whitespace-nowrap">
                     Settings
                 </button>
             </nav>
 
-            <!-- Viewport Switcher: Web / Mobile -->
+            <!-- Theme Mode Switcher: Dark / Light -->
             <div class="flex items-center gap-2 shrink-0">
-                <div class="bg-white/5 border border-white/10 p-1.5 rounded-full flex items-center text-xs sm:text-sm font-semibold">
-                    <button id="btnDesktopView" onclick="setViewport('desktop')"
-                        class="px-3 py-1.5 rounded-full bg-accent text-darkbg shadow-sm flex items-center gap-1.5">
-                        <i class="fa-solid fa-desktop text-xs"></i>
-                        <span class="hidden md:inline">Web</span>
+                <div class="glass-card p-1 rounded-full flex items-center text-xs font-semibold !shadow-none">
+                    <button id="btnDarkMode" onclick="setThemeMode('dark')"
+                        class="px-3 py-1.5 rounded-full accent-btn shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-moon text-xs"></i>
+                        <span class="hidden md:inline">Dark</span>
                     </button>
-                    <button id="btnMobileView" onclick="setViewport('mobile')"
-                        class="px-3 py-1.5 rounded-full text-white/70 hover:text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-mobile-screen-button text-xs"></i>
-                        <span class="hidden md:inline">Mobile</span>
+                    <button id="btnLightMode" onclick="setThemeMode('light')"
+                        class="px-3 py-1.5 rounded-full muted-text flex items-center gap-1.5">
+                        <i class="fa-solid fa-sun text-xs"></i>
+                        <span class="hidden md:inline">Light</span>
                     </button>
                 </div>
             </div>
@@ -235,23 +232,23 @@
     </header>
 
     <!-- Main Content Container -->
-    <div id="mainContainer" class="max-w-7xl mx-auto px-4 sm:px-8 py-8 transition-all duration-300">
+    <div id="mainContainer" class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
 
         <!-- Unauthenticated View: Login & Register -->
-        <div id="auth-screen" class="max-w-2xl mx-auto my-4">
-            <div class="glass-card rounded-[2rem] p-7 sm:p-9 space-y-6">
+        <div id="auth-screen" class="max-w-xl mx-auto my-6">
+            <div class="glass-card rounded-3xl p-7 sm:p-9 space-y-6">
                 <div class="text-center space-y-2">
                     <img src="/api/brand-logo" alt="SettleLah Logo"
-                        class="w-20 h-20 rounded-3xl object-cover mx-auto border border-white/15 shadow-lg">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white pt-2">SettleLah Kedai OS</h1>
-                    <p class="text-sm text-white/60">Minimalist AI Inventory, Products & Hutang Manager</p>
+                        class="w-16 h-16 rounded-2xl object-cover mx-auto border border-white/15 shadow-md">
+                    <h1 class="text-2xl font-bold tracking-tight pt-1">SettleLah Kedai OS</h1>
+                    <p class="text-sm muted-text">Inventory, Price Watch & Hutang Manager for Kedai Runcit</p>
                 </div>
 
-                <div class="grid grid-cols-2 bg-white/5 p-1.5 rounded-2xl text-sm font-bold border border-white/10">
-                    <button id="tabBtnLogin" onclick="setAuthMode('login')" class="py-2.5 rounded-xl bg-accent text-darkbg shadow-sm">
+                <div class="grid grid-cols-2 glass-card p-1 rounded-2xl text-sm font-semibold !shadow-none">
+                    <button id="tabBtnLogin" onclick="setAuthMode('login')" class="py-2 rounded-xl accent-btn shadow-sm">
                         Login
                     </button>
-                    <button id="tabBtnRegister" onclick="setAuthMode('register')" class="py-2.5 rounded-xl text-white/70">
+                    <button id="tabBtnRegister" onclick="setAuthMode('register')" class="py-2 rounded-xl muted-text">
                         Register Store
                     </button>
                 </div>
@@ -259,17 +256,17 @@
                 <!-- Login Fields -->
                 <div id="loginFormFields" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-semibold text-white/80 mb-1.5">Email</label>
+                        <label class="block text-xs font-semibold mb-1.5">Email</label>
                         <input id="loginEmail" type="email" placeholder="owner@example.com"
-                            class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-white/80 mb-1.5">Password</label>
+                        <label class="block text-xs font-semibold mb-1.5">Password</label>
                         <div class="relative">
                             <input id="loginPassword" type="password" placeholder="Enter your password"
-                                class="glass-input w-full rounded-2xl pl-4 pr-11 py-3 text-base">
+                                class="glass-input w-full rounded-xl pl-4 pr-11 py-2.5 text-sm">
                             <button type="button" onclick="togglePassword('loginPassword', 'eyeLogin')"
-                                class="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white !shadow-none !transform-none">
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 muted-text !shadow-none !transform-none">
                                 <i id="eyeLogin" class="fa-regular fa-eye"></i>
                             </button>
                         </div>
@@ -278,39 +275,39 @@
 
                 <!-- Register Fields -->
                 <div id="registerFormFields" class="hidden space-y-4">
-                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">First Name</label>
+                            <label class="block text-xs font-semibold mb-1.5">First Name</label>
                             <input id="regFirstName" type="text" placeholder="e.g. Meng Wen"
-                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Last Name</label>
+                            <label class="block text-xs font-semibold mb-1.5">Last Name</label>
                             <input id="regLastName" type="text" placeholder="e.g. Koh"
-                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
                         </div>
                     </div>
 
-                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Gender</label>
-                            <div class="grid grid-cols-2 gap-2.5">
+                            <label class="block text-xs font-semibold mb-1.5">Gender</label>
+                            <div class="grid grid-cols-2 gap-2">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="regGender" value="Male" class="peer hidden" checked>
-                                    <div class="text-center py-3 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/65 peer-checked:bg-accent peer-checked:text-darkbg transition">Male</div>
+                                    <div class="text-center py-2.5 rounded-xl glass-input text-xs font-semibold peer-checked:bg-[#90a3f6] peer-checked:text-[#191818] transition">Male</div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="regGender" value="Female" class="peer hidden">
-                                    <div class="text-center py-3 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-white/65 peer-checked:bg-accent peer-checked:text-darkbg transition">Female</div>
+                                    <div class="text-center py-2.5 rounded-xl glass-input text-xs font-semibold peer-checked:bg-[#90a3f6] peer-checked:text-[#191818] transition">Female</div>
                                 </label>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Date of Birth</label>
+                            <label class="block text-xs font-semibold mb-1.5">Date of Birth</label>
                             <div class="relative flex items-center">
                                 <input id="regDobText" type="text" maxlength="10" placeholder="YYYY-MM-DD" oninput="autoFormatDob(this)"
-                                    class="glass-input w-full rounded-2xl pl-4 pr-11 py-3 text-sm">
-                                <button type="button" onclick="openDobPicker()" class="absolute right-4 text-white/50 hover:text-white !shadow-none !transform-none">
+                                    class="glass-input w-full rounded-xl pl-3.5 pr-10 py-2.5 text-sm">
+                                <button type="button" onclick="openDobPicker()" class="absolute right-3.5 muted-text !shadow-none !transform-none">
                                     <i class="fa-regular fa-calendar"></i>
                                 </button>
                                 <input id="regDobPicker" type="date" class="sr-only" onchange="document.getElementById('regDobText').value = this.value">
@@ -318,147 +315,147 @@
                         </div>
                     </div>
 
-                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Email</label>
+                            <label class="block text-xs font-semibold mb-1.5">Email</label>
                             <input id="regEmail" type="email" placeholder="you@example.com"
-                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Store Name</label>
+                            <label class="block text-xs font-semibold mb-1.5">Store Name</label>
                             <input id="regStoreName" type="text" placeholder="e.g. Kedai Runcit Harmoni"
-                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
                         </div>
                     </div>
 
                     <!-- Cascading Location: Country & State -->
-                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div class="relative">
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Country</label>
+                            <label class="block text-xs font-semibold mb-1.5">Country</label>
                             <div class="relative" onclick="toggleLocDropdown('country', event, 'reg')">
                                 <input id="regCountry" type="text" readonly placeholder="Select country..."
-                                    class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-sm font-medium cursor-pointer">
-                                <i class="fa-solid fa-chevron-down text-xs text-white/40 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    class="glass-input w-full rounded-xl pl-3.5 pr-9 py-2.5 text-sm cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-xs muted-text absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
                             <div id="countryDropdownPanel" onclick="event.stopPropagation()"
-                                class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 p-3.5 space-y-2.5">
+                                class="hidden dropdown-surface absolute left-0 mt-1.5 w-full sm:w-80 rounded-2xl shadow-2xl z-50 p-3.5 space-y-2.5">
                                 <div class="relative">
-                                    <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
                                     <input id="countrySearchInput" type="text" placeholder="Search country..." oninput="onLocSearch('country', this.value, 'reg')"
                                         class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
-                                    <button type="button" onclick="setLocAlpha('country', 'ALL', 'reg')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Filter A–Z</span>
+                                    <button type="button" onclick="setLocAlpha('country', 'ALL', 'reg')" class="text-[11px] font-semibold accent-text hover:underline !shadow-none">Reset</button>
                                 </div>
                                 <div id="countryAlphaBar" class="flex flex-wrap gap-1"></div>
-                                <div id="countryOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                <div id="countryOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 pt-1.5 text-xs"></div>
                             </div>
                         </div>
 
                         <div class="relative">
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">State / Region</label>
+                            <label class="block text-xs font-semibold mb-1.5">State / Region</label>
                             <div class="relative" onclick="toggleLocDropdown('state', event, 'reg')">
                                 <input id="regState" type="text" readonly placeholder="Select country first..."
-                                    class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-sm font-medium cursor-pointer">
-                                <i class="fa-solid fa-chevron-down text-xs text-white/40 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    class="glass-input w-full rounded-xl pl-3.5 pr-9 py-2.5 text-sm cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-xs muted-text absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
                             <div id="stateDropdownPanel" onclick="event.stopPropagation()"
-                                class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 p-3.5 space-y-2.5">
+                                class="hidden dropdown-surface absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-full sm:w-80 rounded-2xl shadow-2xl z-50 p-3.5 space-y-2.5">
                                 <div class="relative">
-                                    <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
                                     <input id="stateSearchInput" type="text" placeholder="Search state..." oninput="onLocSearch('state', this.value, 'reg')"
                                         class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
-                                    <button type="button" onclick="setLocAlpha('state', 'ALL', 'reg')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Filter A–Z</span>
+                                    <button type="button" onclick="setLocAlpha('state', 'ALL', 'reg')" class="text-[11px] font-semibold accent-text hover:underline !shadow-none">Reset</button>
                                 </div>
                                 <div id="stateAlphaBar" class="flex flex-wrap gap-1"></div>
-                                <div id="stateOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                <div id="stateOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 pt-1.5 text-xs"></div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Cascading Location: City & Postcode -->
-                    <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div class="relative">
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">City</label>
+                            <label class="block text-xs font-semibold mb-1.5">City</label>
                             <div class="relative" onclick="toggleLocDropdown('city', event, 'reg')">
                                 <input id="regCity" type="text" readonly placeholder="Select state first..."
-                                    class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-sm font-medium cursor-pointer">
-                                <i class="fa-solid fa-chevron-down text-xs text-white/40 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    class="glass-input w-full rounded-xl pl-3.5 pr-9 py-2.5 text-sm cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-xs muted-text absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
                             <div id="cityDropdownPanel" onclick="event.stopPropagation()"
-                                class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 p-3.5 space-y-2.5">
+                                class="hidden dropdown-surface absolute left-0 mt-1.5 w-full sm:w-80 rounded-2xl shadow-2xl z-50 p-3.5 space-y-2.5">
                                 <div class="relative">
-                                    <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
                                     <input id="citySearchInput" type="text" placeholder="Search city..." oninput="onLocSearch('city', this.value, 'reg')"
                                         class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
-                                    <button type="button" onclick="setLocAlpha('city', 'ALL', 'reg')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Filter A–Z</span>
+                                    <button type="button" onclick="setLocAlpha('city', 'ALL', 'reg')" class="text-[11px] font-semibold accent-text hover:underline !shadow-none">Reset</button>
                                 </div>
                                 <div id="cityAlphaBar" class="flex flex-wrap gap-1"></div>
-                                <div id="cityOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                <div id="cityOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 pt-1.5 text-xs"></div>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Postcode</label>
+                            <label class="block text-xs font-semibold mb-1.5">Postcode</label>
                             <input id="regPostcode" type="text" placeholder="e.g. 75450"
-                                class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
                         </div>
                     </div>
 
                     <!-- Password & Strength Rules -->
                     <div class="space-y-2.5">
-                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Password</label>
+                                <label class="block text-xs font-semibold mb-1.5">Password</label>
                                 <div class="relative">
                                     <input id="regPassword" type="password" placeholder="Create strong password" oninput="validatePasswordUI()"
-                                        class="glass-input w-full rounded-2xl pl-4 pr-10 py-3 text-sm">
-                                    <button type="button" onclick="togglePassword('regPassword', 'eyeRegPass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white !shadow-none !transform-none">
+                                        class="glass-input w-full rounded-xl pl-3.5 pr-10 py-2.5 text-sm">
+                                    <button type="button" onclick="togglePassword('regPassword', 'eyeRegPass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 muted-text !shadow-none !transform-none">
                                         <i id="eyeRegPass" class="fa-regular fa-eye"></i>
                                     </button>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Confirm Password</label>
+                                <label class="block text-xs font-semibold mb-1.5">Confirm Password</label>
                                 <div class="relative">
                                     <input id="regConfirmPassword" type="password" placeholder="Re-enter password"
-                                        class="glass-input w-full rounded-2xl pl-4 pr-10 py-3 text-sm">
-                                    <button type="button" onclick="togglePassword('regConfirmPassword', 'eyeRegConfirm')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white !shadow-none !transform-none">
+                                        class="glass-input w-full rounded-xl pl-3.5 pr-10 py-2.5 text-sm">
+                                    <button type="button" onclick="togglePassword('regConfirmPassword', 'eyeRegConfirm')" class="absolute right-3.5 top-1/2 -translate-y-1/2 muted-text !shadow-none !transform-none">
                                         <i id="eyeRegConfirm" class="fa-regular fa-eye"></i>
                                     </button>
                                 </div>
                             </div>
                         </div>
-                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs space-y-1">
-                            <p class="font-bold text-white/75 mb-1">Password must include:</p>
+                        <div class="glass-card rounded-xl p-3 text-xs space-y-1 !shadow-none">
+                            <p class="font-semibold muted-text mb-1">Password must include:</p>
                             <div class="grid grid-cols-2 gap-1.5">
-                                <p id="rule-len" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Min. 6 characters</p>
-                                <p id="rule-upper" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Uppercase (A–Z)</p>
-                                <p id="rule-num" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Number (0–9)</p>
-                                <p id="rule-special" class="text-white/50"><i class="fa-regular fa-circle mr-1.5"></i>Special char (!@#$%)</p>
+                                <p id="rule-len" class="muted-text"><i class="fa-regular fa-circle mr-1.5"></i>Min. 6 characters</p>
+                                <p id="rule-upper" class="muted-text"><i class="fa-regular fa-circle mr-1.5"></i>Uppercase (A–Z)</p>
+                                <p id="rule-num" class="muted-text"><i class="fa-regular fa-circle mr-1.5"></i>Number (0–9)</p>
+                                <p id="rule-special" class="muted-text"><i class="fa-regular fa-circle mr-1.5"></i>Special char (!@#$%)</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <p id="authError" class="hidden text-sm text-red-300 font-semibold bg-red-500/20 border border-red-500/30 p-3.5 rounded-2xl"></p>
+                <p id="authError" class="hidden text-xs text-red-400 font-medium bg-red-500/15 border border-red-500/30 p-3 rounded-xl"></p>
 
                 <button onclick="submitAuth()" id="authSubmitBtn"
-                    class="w-full bg-accent text-darkbg font-bold py-3.5 rounded-2xl text-base shadow-md">
+                    class="w-full accent-btn font-semibold py-3 rounded-xl text-sm shadow-sm">
                     Sign In to Kedai
                 </button>
 
                 <div class="pt-3 border-t border-white/10 text-center">
                     <button onclick="demoLogin()"
-                        class="inline-flex items-center gap-2 text-sm font-bold text-accent bg-accent/15 border border-accent/30 px-5 py-2.5 rounded-full">
-                        <i class="fa-solid fa-bolt"></i>
-                        One-Click Demo Store (For Judges & Preview)
+                        class="inline-flex items-center gap-2 text-xs font-semibold accent-text glass-card px-4 py-2 rounded-full !shadow-none">
+                        <i class="fa-solid fa-store"></i>
+                        Try Demo Store
                     </button>
                 </div>
             </div>
@@ -468,103 +465,102 @@
         <div id="app-screen" class="hidden">
 
             <!-- PAGE 1: DASHBOARD -->
-            <div id="page-dashboard" class="space-y-7">
+            <div id="page-dashboard" class="space-y-6">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Dashboard</p>
-                        <h1 id="welcomeHeading" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">My Kedai</h1>
+                        <p class="text-xs font-semibold uppercase tracking-wider accent-text">Overview</p>
+                        <h1 id="welcomeHeading" class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">My Kedai</h1>
                     </div>
                     <button onclick="generateDailyInsight()"
-                        class="bg-accent text-darkbg text-sm font-bold px-5 py-3 rounded-full shadow-md inline-flex items-center gap-2">
-                        <i class="fa-solid fa-sparkles"></i>
-                        <span>AI Daily Briefing</span>
+                        class="accent-btn text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Daily Summary</span>
                     </button>
                 </div>
 
-                <!-- AI Daily Briefing Panel -->
-                <section id="insightBox" class="hidden glass-card rounded-3xl p-6 border-accent/40">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-sm font-bold uppercase tracking-wider text-accent"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> ILMUcode Daily Briefing</span>
-                        <button onclick="document.getElementById('insightBox').classList.add('hidden')" class="text-white/60 hover:text-white text-sm !shadow-none"><i class="fa-solid fa-xmark"></i></button>
+                <!-- Daily Summary Panel -->
+                <section id="insightBox" class="hidden glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider accent-text"><i class="fa-solid fa-clipboard-list mr-1.5"></i> Daily Store Summary</span>
+                        <button onclick="document.getElementById('insightBox').classList.add('hidden')" class="muted-text text-sm !shadow-none"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div id="insightText" class="text-sm sm:text-base text-white/95 whitespace-pre-line leading-relaxed"></div>
+                    <div id="insightText" class="text-sm whitespace-pre-line leading-relaxed"></div>
                 </section>
 
                 <!-- Merchant KPI Cards -->
-                <div class="kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                    <div class="glass-card interactive-card rounded-3xl p-6 border-accent/30">
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-accent">Restock Spend</p>
-                        <p id="kpiSpend" class="text-3xl sm:text-4xl font-extrabold text-white mt-2">RM 0.00</p>
-                        <p id="kpiReceipts" class="text-xs sm:text-sm text-white/60 mt-1.5">0 bills logged</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card card-hoverable rounded-2xl p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wider accent-text">Restock Spend</p>
+                        <p id="kpiSpend" class="font-display text-4xl mt-1.5">RM 0.00</p>
+                        <p id="kpiReceipts" class="text-xs muted-text mt-1">0 bills logged</p>
                     </div>
-                    <div onclick="switchPage('stock')" class="glass-card interactive-card rounded-3xl p-6">
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/65">Low Stock</p>
-                        <p id="kpiLowStock" class="text-3xl sm:text-4xl font-extrabold text-white mt-2">0 Low</p>
-                        <p id="kpiTotalSkus" class="text-xs sm:text-sm text-white/60 mt-1.5">0 total products</p>
+                    <div onclick="switchPage('stock')" class="glass-card card-hoverable rounded-2xl p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wider muted-text">Low Stock</p>
+                        <p id="kpiLowStock" class="font-display text-4xl mt-1.5">0 Low</p>
+                        <p id="kpiTotalSkus" class="text-xs muted-text mt-1">0 total products</p>
                     </div>
-                    <div onclick="switchPage('stock')" class="glass-card interactive-card rounded-3xl p-6">
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/65">Price Watch</p>
-                        <p id="kpiPriceAlerts" class="text-3xl sm:text-4xl font-extrabold text-accent mt-2">0 Hikes</p>
-                        <p id="kpiPriceSub" class="text-xs sm:text-sm text-white/60 mt-1.5">Supplier cost monitor</p>
+                    <div onclick="switchPage('stock')" class="glass-card card-hoverable rounded-2xl p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wider muted-text">Price Watch</p>
+                        <p id="kpiPriceAlerts" class="font-display text-4xl accent-text mt-1.5">0 Hikes</p>
+                        <p class="text-xs muted-text mt-1">Supplier cost monitor</p>
                     </div>
-                    <div class="glass-card interactive-card rounded-3xl p-6">
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/65">Unpaid Hutang</p>
-                        <p id="kpiHutang" class="text-3xl sm:text-4xl font-extrabold text-white mt-2">RM 0.00</p>
-                        <p id="kpiHutangCount" class="text-xs sm:text-sm text-white/60 mt-1.5">0 pending tabs</p>
+                    <div class="glass-card card-hoverable rounded-2xl p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wider muted-text">Unpaid Hutang</p>
+                        <p id="kpiHutang" class="font-display text-4xl mt-1.5">RM 0.00</p>
+                        <p id="kpiHutangCount" class="text-xs muted-text mt-1">0 pending tabs</p>
                     </div>
                 </div>
 
-                <!-- Dashboard Main Workspace -->
-                <div class="desktop-grid grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Dashboard Main Workspace (Steady cards for comfortable daily entry) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div class="lg:col-span-6 space-y-6">
-                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
+                        <section class="glass-card rounded-2xl p-6 space-y-4">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Quick AI Entry</h2>
-                                    <p class="text-xs sm:text-sm text-white/60 mt-0.5">Speak, snap receipt, or type in EN/BM/Manglish</p>
+                                    <h2 class="text-base sm:text-lg font-bold">Quick Entry</h2>
+                                    <p class="text-xs muted-text mt-0.5">Type, speak, or scan a supplier receipt</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <button type="button" onclick="startVoiceInput()" id="voiceBtn" title="Voice Input"
-                                        class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center">
+                                        class="w-10 h-10 rounded-xl glass-input flex items-center justify-center !shadow-none">
                                         <i class="fa-solid fa-microphone text-sm"></i>
                                     </button>
                                     <label for="receiptImageInput" title="Scan Receipt Photo"
-                                        class="btn-interactive w-11 h-11 rounded-full bg-accent text-darkbg flex items-center justify-center shadow-sm">
+                                        class="btn-interactive w-10 h-10 rounded-xl accent-btn flex items-center justify-center shadow-sm">
                                         <i id="uploadIcon" class="fa-solid fa-camera text-sm"></i>
                                         <input id="receiptImageInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadReceiptImage(this)">
                                     </label>
                                 </div>
                             </div>
                             <textarea id="smartInput" rows="4"
-                                class="glass-input w-full rounded-2xl p-4 text-base leading-relaxed"
+                                class="glass-input w-full rounded-xl p-3.5 text-sm leading-relaxed"
                                 placeholder="e.g.: Restock 2 cartons Milo 1kg RM50, sold 2 Kicap, Uncle Tan took 1 Beras RM38 belum bayar"></textarea>
                             <button onclick="submitSmartEntry()" id="smartSubmitBtn"
-                                class="w-full bg-accent text-darkbg font-extrabold py-3.5 rounded-2xl text-base shadow-sm flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>Process with ILMUcode</span>
+                                class="w-full accent-btn font-semibold py-3 rounded-xl text-sm shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Record Entry</span>
                             </button>
                         </section>
 
-                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
+                        <section class="glass-card rounded-2xl p-6 space-y-4">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Recent Restock Spend</h2>
-                                    <p class="text-xs sm:text-sm text-white/60">Latest supplier bills (RM)</p>
+                                    <h2 class="text-base sm:text-lg font-bold">Recent Restock Spend</h2>
+                                    <p class="text-xs muted-text">Latest supplier bills (RM)</p>
                                 </div>
-                                <span class="text-xs font-bold text-accent bg-accent/15 px-3 py-1 rounded-full">Live</span>
                             </div>
-                            <div id="miniChart" class="h-40 flex items-end justify-between gap-2.5 pt-5 px-1"></div>
+                            <div id="miniChart" class="h-36 flex items-end justify-between gap-2.5 pt-4 px-1"></div>
                         </section>
                     </div>
 
                     <div class="lg:col-span-6 space-y-6">
-                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
-                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Buku Hutang (Customer Tabs)</h2>
+                        <section class="glass-card rounded-2xl p-6 space-y-4">
+                            <h2 class="text-base sm:text-lg font-bold">Buku Hutang (Customer Tabs)</h2>
                             <div id="hutangList" class="space-y-3"></div>
                         </section>
 
-                        <section class="glass-card interactive-card rounded-3xl p-6 space-y-4">
-                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Recent Supplier Receipts</h2>
+                        <section class="glass-card rounded-2xl p-6 space-y-4">
+                            <h2 class="text-base sm:text-lg font-bold">Recent Supplier Receipts</h2>
                             <div id="receiptLogs" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
                         </section>
                     </div>
@@ -575,11 +571,11 @@
             <div id="page-products" class="hidden space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Catalog</p>
-                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">Products</h1>
+                        <p class="text-xs font-semibold uppercase tracking-wider accent-text">Catalog</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">Products</h1>
                     </div>
                     <button onclick="openProductModal()"
-                        class="bg-accent text-darkbg font-extrabold text-sm px-6 py-3 rounded-full shadow-md inline-flex items-center gap-2">
+                        class="accent-btn font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i>
                         <span>Add Product</span>
                     </button>
@@ -587,175 +583,175 @@
 
                 <!-- Product Search Bar -->
                 <div class="relative max-w-md">
-                    <i class="fa-solid fa-magnifying-glass text-sm text-white/45 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-4 top-1/2 -translate-y-1/2"></i>
                     <input id="productSearchInput" type="text" placeholder="Search products by name..." oninput="renderProductsPage()"
-                        class="glass-input w-full rounded-full pl-11 pr-4 py-3 text-sm sm:text-base">
+                        class="glass-input w-full rounded-xl pl-10 pr-4 py-2.5 text-sm">
                 </div>
 
                 <!-- Product Cards Grid -->
-                <div id="productGrid" class="product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </div>
 
-            <!-- PAGE 3: STOCK CONTROL (No 3D Tilt) -->
+            <!-- PAGE 3: STOCK CONTROL -->
             <div id="page-stock" class="hidden space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Inventory Monitor</p>
-                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">Stock Control</h1>
+                        <p class="text-xs font-semibold uppercase tracking-wider accent-text">Inventory Monitor</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">Stock Control</h1>
                     </div>
                     <button onclick="generateRestockWA()"
-                        class="bg-accent text-darkbg font-extrabold text-sm px-5 py-3 rounded-full shadow-sm inline-flex items-center gap-2">
+                        class="accent-btn font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2">
                         <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>WhatsApp Restock Order</span>
                     </button>
                 </div>
 
                 <!-- WhatsApp Message Preview Panel -->
-                <section id="waBox" class="hidden glass-card border-accent/40 rounded-3xl p-6 shadow-lg space-y-3">
+                <section id="waBox" class="hidden glass-card rounded-2xl p-6 shadow-md space-y-3">
                     <div class="flex justify-between items-center">
-                        <span id="waBoxTitle" class="text-sm font-bold text-accent">WhatsApp Message Ready</span>
+                        <span id="waBoxTitle" class="text-sm font-semibold accent-text">WhatsApp Message Ready</span>
                         <div class="flex gap-2">
-                            <button onclick="copyWA()" class="bg-white/10 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">Copy</button>
-                            <button onclick="openWA()" class="bg-accent text-darkbg text-xs font-bold px-3.5 py-1.5 rounded-full">Open WA</button>
+                            <button onclick="copyWA()" class="glass-input text-xs font-semibold px-3.5 py-1.5 rounded-lg">Copy</button>
+                            <button onclick="openWA()" class="accent-btn text-xs font-semibold px-3.5 py-1.5 rounded-lg">Open WA</button>
                         </div>
                     </div>
-                    <pre id="waText" class="whitespace-pre-wrap text-sm bg-black/35 text-white/95 p-4 rounded-2xl leading-relaxed border border-white/10"></pre>
+                    <pre id="waText" class="whitespace-pre-wrap text-sm glass-input p-4 rounded-xl leading-relaxed font-sans"></pre>
                 </section>
 
                 <!-- Stock Filter & List -->
-                <section class="glass-card rounded-3xl p-6 space-y-5">
+                <section class="glass-card rounded-2xl p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex bg-white/5 border border-white/10 p-1.5 rounded-full text-xs sm:text-sm font-bold">
-                            <button onclick="setStockFilter('all')" id="sf-all" class="px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm">All</button>
-                            <button onclick="setStockFilter('low')" id="sf-low" class="px-4 py-1.5 rounded-full text-white/65">Low Stock</button>
-                            <button onclick="setStockFilter('hike')" id="sf-hike" class="px-4 py-1.5 rounded-full text-white/65">Price Hikes</button>
+                        <div class="flex glass-card p-1 rounded-xl text-xs font-semibold !shadow-none">
+                            <button onclick="setStockFilter('all')" id="sf-all" class="px-3.5 py-1.5 rounded-lg accent-btn shadow-sm">All</button>
+                            <button onclick="setStockFilter('low')" id="sf-low" class="px-3.5 py-1.5 rounded-lg muted-text">Low Stock</button>
+                            <button onclick="setStockFilter('hike')" id="sf-hike" class="px-3.5 py-1.5 rounded-lg muted-text">Price Hikes</button>
                         </div>
                         <div class="relative w-full sm:w-72">
-                            <i class="fa-solid fa-magnifying-glass text-xs text-white/45 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                            <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                             <input id="stockSearchInput" type="text" placeholder="Filter stock..." oninput="renderStockPage()"
-                                class="glass-input w-full rounded-full pl-10 pr-4 py-2.5 text-sm">
+                                class="glass-input w-full rounded-xl pl-9 pr-4 py-2 text-sm">
                         </div>
                     </div>
-                    <div id="stockList" class="divide-y divide-white/10 text-base"></div>
+                    <div id="stockList" class="divide-y divide-white/10 text-sm"></div>
                 </section>
             </div>
 
-            <!-- PAGE 4: SETTINGS (No 3D Tilt, Proper Stacking Order & Larger Card Titles) -->
-            <div id="page-settings" class="hidden max-w-3xl mx-auto space-y-7">
+            <!-- PAGE 4: SETTINGS -->
+            <div id="page-settings" class="hidden max-w-3xl mx-auto space-y-6">
                 <div>
-                    <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-accent">Preferences</p>
-                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">Settings</h1>
+                    <p class="text-xs font-semibold uppercase tracking-wider accent-text">Preferences</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">Settings</h1>
                 </div>
 
                 <!-- Card 1: Personal Profile -->
-                <section id="settingsProfileCard" class="glass-card relative z-30 rounded-3xl p-6 sm:p-8 space-y-5">
+                <section id="settingsProfileCard" class="glass-card relative z-30 rounded-2xl p-6 sm:p-7 space-y-5">
                     <div class="flex items-center gap-3 border-b border-white/10 pb-3.5">
-                        <div class="w-9 h-9 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                        <div class="w-9 h-9 rounded-xl glass-input accent-text flex items-center justify-center">
                             <i class="fa-solid fa-user-pen"></i>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Personal Profile</h2>
+                        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Personal Profile</h2>
                     </div>
 
                     <div class="space-y-4">
-                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">First Name</label>
-                                <input id="setFirstName" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                                <label class="block text-xs font-semibold mb-1.5">First Name</label>
+                                <input id="setFirstName" type="text" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Last Name</label>
-                                <input id="setLastName" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                                <label class="block text-xs font-semibold mb-1.5">Last Name</label>
+                                <input id="setLastName" type="text" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Email</label>
-                            <input id="setEmail" type="email" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            <label class="block text-xs font-semibold mb-1.5">Email</label>
+                            <input id="setEmail" type="email" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                         </div>
 
                         <!-- Cascading Location: Country & State -->
-                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="relative">
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Country</label>
+                                <label class="block text-xs font-semibold mb-1.5">Country</label>
                                 <div class="relative" onclick="toggleLocDropdown('country', event, 'set')">
                                     <input id="setCountry" type="text" readonly placeholder="Select country..."
-                                        class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-base font-medium cursor-pointer">
-                                    <i class="fa-solid fa-chevron-down text-xs text-white/45 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        class="glass-input w-full rounded-xl pl-4 pr-9 py-2.5 text-sm cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs muted-text absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 </div>
                                 <div id="set_countryDropdownPanel" onclick="event.stopPropagation()"
-                                    class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/40 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 p-3.5 space-y-2.5">
+                                    class="hidden dropdown-surface absolute left-0 mt-1.5 w-full sm:w-80 rounded-2xl shadow-2xl z-50 p-3.5 space-y-2.5">
                                     <div class="relative">
-                                        <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
                                         <input id="set_countrySearchInput" type="text" placeholder="Search country..." oninput="onLocSearch('country', this.value, 'set')"
                                             class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
                                     </div>
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
-                                        <button type="button" onclick="setLocAlpha('country', 'ALL', 'set')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Filter A–Z</span>
+                                        <button type="button" onclick="setLocAlpha('country', 'ALL', 'set')" class="text-[11px] font-semibold accent-text hover:underline !shadow-none">Reset</button>
                                     </div>
                                     <div id="set_countryAlphaBar" class="flex flex-wrap gap-1"></div>
-                                    <div id="set_countryOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                    <div id="set_countryOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 pt-1.5 text-xs"></div>
                                 </div>
                             </div>
 
                             <div class="relative">
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">State</label>
+                                <label class="block text-xs font-semibold mb-1.5">State</label>
                                 <div class="relative" onclick="toggleLocDropdown('state', event, 'set')">
                                     <input id="setState" type="text" readonly placeholder="Select country first..."
-                                        class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-base font-medium cursor-pointer">
-                                    <i class="fa-solid fa-chevron-down text-xs text-white/45 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        class="glass-input w-full rounded-xl pl-4 pr-9 py-2.5 text-sm cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs muted-text absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 </div>
                                 <div id="set_stateDropdownPanel" onclick="event.stopPropagation()"
-                                    class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/40 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 p-3.5 space-y-2.5">
+                                    class="hidden dropdown-surface absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-full sm:w-80 rounded-2xl shadow-2xl z-50 p-3.5 space-y-2.5">
                                     <div class="relative">
-                                        <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
                                         <input id="set_stateSearchInput" type="text" placeholder="Search state..." oninput="onLocSearch('state', this.value, 'set')"
                                             class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
                                     </div>
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
-                                        <button type="button" onclick="setLocAlpha('state', 'ALL', 'set')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Filter A–Z</span>
+                                        <button type="button" onclick="setLocAlpha('state', 'ALL', 'set')" class="text-[11px] font-semibold accent-text hover:underline !shadow-none">Reset</button>
                                     </div>
                                     <div id="set_stateAlphaBar" class="flex flex-wrap gap-1"></div>
-                                    <div id="set_stateOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                    <div id="set_stateOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 pt-1.5 text-xs"></div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Cascading Location: City & Postcode -->
-                        <div class="reg-two-col grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="relative">
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">City</label>
+                                <label class="block text-xs font-semibold mb-1.5">City</label>
                                 <div class="relative" onclick="toggleLocDropdown('city', event, 'set')">
                                     <input id="setCity" type="text" readonly placeholder="Select state first..."
-                                        class="glass-input w-full rounded-2xl pl-4 pr-9 py-3 text-base font-medium cursor-pointer">
-                                    <i class="fa-solid fa-chevron-down text-xs text-white/45 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        class="glass-input w-full rounded-xl pl-4 pr-9 py-2.5 text-sm cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs muted-text absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 </div>
                                 <div id="set_cityDropdownPanel" onclick="event.stopPropagation()"
-                                    class="hidden absolute left-0 mt-1.5 w-full sm:w-80 bg-[#201f24] border border-accent/40 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] z-50 p-3.5 space-y-2.5">
+                                    class="hidden dropdown-surface absolute left-0 mt-1.5 w-full sm:w-80 rounded-2xl shadow-2xl z-50 p-3.5 space-y-2.5">
                                     <div class="relative">
-                                        <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <i class="fa-solid fa-magnifying-glass text-xs muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
                                         <input id="set_citySearchInput" type="text" placeholder="Search city..." oninput="onLocSearch('city', this.value, 'set')"
                                             class="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs">
                                     </div>
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Filter A–Z</span>
-                                        <button type="button" onclick="setLocAlpha('city', 'ALL', 'set')" class="text-[11px] font-bold text-accent hover:underline !shadow-none">Reset</button>
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Filter A–Z</span>
+                                        <button type="button" onclick="setLocAlpha('city', 'ALL', 'set')" class="text-[11px] font-semibold accent-text hover:underline !shadow-none">Reset</button>
                                     </div>
                                     <div id="set_cityAlphaBar" class="flex flex-wrap gap-1"></div>
-                                    <div id="set_cityOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 border-t border-white/10 pt-1.5 text-xs"></div>
+                                    <div id="set_cityOptionsList" class="max-h-44 overflow-y-auto divide-y divide-white/5 pt-1.5 text-xs"></div>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-semibold text-white/80 mb-1.5">Postcode</label>
-                                <input id="setPostcode" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                                <label class="block text-xs font-semibold mb-1.5">Postcode</label>
+                                <input id="setPostcode" type="text" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                             </div>
                         </div>
 
                         <div class="pt-1">
                             <button onclick="saveProfile()"
-                                class="bg-accent text-darkbg font-extrabold text-sm px-6 py-3 rounded-full shadow-sm">
+                                class="accent-btn font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm">
                                 Save Changes
                             </button>
                         </div>
@@ -763,26 +759,26 @@
                 </section>
 
                 <!-- Card 2: Store Configuration -->
-                <section class="glass-card relative z-20 rounded-3xl p-6 sm:p-8 space-y-5">
+                <section class="glass-card relative z-20 rounded-2xl p-6 sm:p-7 space-y-5">
                     <div class="flex items-center gap-3 border-b border-white/10 pb-3.5">
-                        <div class="w-9 h-9 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                        <div class="w-9 h-9 rounded-xl glass-input accent-text flex items-center justify-center">
                             <i class="fa-solid fa-store"></i>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Store Configuration</h2>
+                        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Store Configuration</h2>
                     </div>
 
                     <div class="space-y-4">
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Store Name</label>
-                            <input id="setStoreName" type="text" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            <label class="block text-xs font-semibold mb-1.5">Store Name</label>
+                            <input id="setStoreName" type="text" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-white/80 mb-1.5">Low Stock Alert Threshold (Units)</label>
-                            <input id="setLowThreshold" type="number" min="1" value="3" class="glass-input w-full rounded-2xl px-4 py-3 text-base">
+                            <label class="block text-xs font-semibold mb-1.5">Low Stock Alert Threshold (Units)</label>
+                            <input id="setLowThreshold" type="number" min="1" value="3" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                         </div>
                         <div class="pt-1">
                             <button onclick="saveSettings()"
-                                class="bg-accent text-darkbg font-extrabold text-sm px-6 py-3 rounded-full shadow-sm">
+                                class="accent-btn font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm">
                                 Save Changes
                             </button>
                         </div>
@@ -790,21 +786,21 @@
                 </section>
 
                 <!-- Card 3: Data & Account -->
-                <section class="glass-card relative z-10 rounded-3xl p-6 sm:p-8 space-y-5">
+                <section class="glass-card relative z-10 rounded-2xl p-6 sm:p-7 space-y-5">
                     <div class="flex items-center gap-3 border-b border-white/10 pb-3.5">
-                        <div class="w-9 h-9 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                        <div class="w-9 h-9 rounded-xl glass-input accent-text flex items-center justify-center">
                             <i class="fa-solid fa-database"></i>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Data & Account</h2>
+                        <h2 class="text-lg sm:text-xl font-bold tracking-tight">Data & Account</h2>
                     </div>
 
-                    <div class="flex flex-wrap gap-3.5">
+                    <div class="flex flex-wrap gap-3">
                         <a href="/api/export-csv"
-                            class="btn-interactive bg-white/10 text-white font-bold text-sm px-6 py-3 rounded-full inline-flex items-center gap-2 border border-white/15">
-                            <i class="fa-solid fa-file-arrow-down text-accent"></i> Export Store Report (CSV)
+                            class="btn-interactive glass-input font-semibold text-sm px-5 py-2.5 rounded-xl inline-flex items-center gap-2">
+                            <i class="fa-solid fa-file-arrow-down accent-text"></i> Export Store Report (CSV)
                         </a>
                         <button onclick="logout()"
-                            class="bg-red-500/20 text-red-300 border border-red-500/35 font-bold text-sm px-6 py-3 rounded-full inline-flex items-center gap-2">
+                            class="bg-red-500/15 text-red-400 border border-red-500/30 font-semibold text-sm px-5 py-2.5 rounded-xl inline-flex items-center gap-2">
                             <i class="fa-solid fa-right-from-bracket"></i> Logout
                         </button>
                     </div>
@@ -814,24 +810,23 @@
     </div>
 
     <!-- Modal: Add / Edit Product -->
-    <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-[#232225]/95 border border-white/15 rounded-[2rem] max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="dropdown-surface rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 id="productModalTitle" class="text-xl font-extrabold text-white">Add Product</h3>
-                <button onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-white/10 text-white/70 flex items-center justify-center">
+                <h3 id="productModalTitle" class="text-lg font-bold">Add Product</h3>
+                <button onclick="closeProductModal()" class="w-8 h-8 rounded-lg glass-input flex items-center justify-center !shadow-none">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <input type="hidden" id="prodEditId">
 
-            <!-- Image Upload & Preview -->
             <div>
-                <label class="block text-sm font-semibold text-white/75 mb-1.5">Product Image</label>
-                <label for="prodImageFile" class="block relative h-40 rounded-2xl border-2 border-dashed border-white/20 bg-white/5 hover:border-accent cursor-pointer overflow-hidden transition">
+                <label class="block text-xs font-semibold mb-1.5">Product Image</label>
+                <label for="prodImageFile" class="block relative h-40 rounded-xl border-2 border-dashed border-white/20 glass-input cursor-pointer overflow-hidden transition">
                     <img id="prodImagePreview" src="" class="hidden w-full h-full object-contain bg-white p-2">
-                    <div id="prodImagePlaceholder" class="w-full h-full flex flex-col items-center justify-center text-white/50">
-                        <i class="fa-regular fa-image text-3xl mb-1.5"></i>
+                    <div id="prodImagePlaceholder" class="w-full h-full flex flex-col items-center justify-center muted-text">
+                        <i class="fa-regular fa-image text-2xl mb-1.5"></i>
                         <span class="text-xs font-medium">Tap to upload product photo</span>
                     </div>
                     <input id="prodImageFile" type="file" accept="image/*" class="hidden" onchange="handleProductImageUpload(this)">
@@ -839,39 +834,39 @@
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-white/75 mb-1">Product Name</label>
-                <input id="prodName" type="text" placeholder="e.g. Milo 1KG" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                <label class="block text-xs font-semibold mb-1">Product Name</label>
+                <input id="prodName" type="text" placeholder="e.g. Milo 1KG" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-sm font-semibold text-white/75 mb-1">Quantity</label>
-                    <input id="prodQty" type="number" step="any" min="0" placeholder="0" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                    <label class="block text-xs font-semibold mb-1">Quantity</label>
+                    <input id="prodQty" type="number" step="any" min="0" placeholder="0" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-white/75 mb-1">Unit</label>
-                    <input id="prodUnit" type="text" placeholder="pcs / carton / bottle" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                    <label class="block text-xs font-semibold mb-1">Unit</label>
+                    <input id="prodUnit" type="text" placeholder="pcs / carton / bottle" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-sm font-semibold text-white/75 mb-1">Unit Cost (RM)</label>
-                    <input id="prodCost" type="number" step="0.01" min="0" placeholder="0.00" class="glass-input w-full rounded-2xl px-4 py-3 text-sm">
+                    <label class="block text-xs font-semibold mb-1">Unit Cost (RM)</label>
+                    <input id="prodCost" type="number" step="0.01" min="0" placeholder="0.00" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-white/75 mb-1">Last Restocked Date</label>
-                    <input id="prodRestockDate" type="date" class="glass-input w-full rounded-2xl px-3.5 py-3 text-sm">
+                    <label class="block text-xs font-semibold mb-1">Last Restocked Date</label>
+                    <input id="prodRestockDate" type="date" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm">
                 </div>
             </div>
 
             <div class="flex items-center gap-2 pt-2">
                 <button id="prodDeleteBtn" onclick="deleteProductFromModal()"
-                    class="hidden bg-red-500/20 text-red-300 border border-red-500/30 font-bold text-sm px-4 py-3 rounded-2xl">
+                    class="hidden bg-red-500/15 text-red-400 border border-red-500/30 font-semibold text-sm px-4 py-2.5 rounded-xl">
                     <i class="fa-regular fa-trash-can"></i>
                 </button>
                 <button onclick="saveProductModal()"
-                    class="flex-1 bg-accent text-darkbg font-extrabold text-sm py-3.5 rounded-2xl shadow-md">
+                    class="flex-1 accent-btn font-semibold text-sm py-3 rounded-xl shadow-sm">
                     Save Product
                 </button>
             </div>
@@ -886,6 +881,25 @@
         let currentUser = {};
         let uploadedProdImageBase64 = null;
 
+        // ==================== Dark / Light Theme Switcher ====================
+        function setThemeMode(mode) {
+            const isLight = mode === 'light';
+            document.documentElement.classList.toggle('light-theme', isLight);
+            localStorage.setItem('settlelah_theme', mode);
+
+            const darkBtn = document.getElementById('btnDarkMode');
+            const lightBtn = document.getElementById('btnLightMode');
+            if (darkBtn && lightBtn) {
+                darkBtn.className = !isLight
+                    ? 'px-3 py-1.5 rounded-full accent-btn shadow-sm flex items-center gap-1.5'
+                    : 'px-3 py-1.5 rounded-full muted-text flex items-center gap-1.5';
+                lightBtn.className = isLight
+                    ? 'px-3 py-1.5 rounded-full accent-btn shadow-sm flex items-center gap-1.5'
+                    : 'px-3 py-1.5 rounded-full muted-text flex items-center gap-1.5';
+            }
+        }
+        setThemeMode(localStorage.getItem('settlelah_theme') === 'light' ? 'light' : 'dark');
+
         // ==================== Sticky Nav Scroll Handler (> 80px) ====================
         window.addEventListener('scroll', () => {
             const header = document.getElementById('mainHeader');
@@ -893,39 +907,6 @@
             if (window.scrollY > 80) header.classList.add('nav-scrolled');
             else header.classList.remove('nav-scrolled');
         });
-
-        // ==================== Card Spotlight & 3D Tilt Effects ====================
-        function attachCardEffects() {
-            document.querySelectorAll('.interactive-card').forEach(card => {
-                if (card.dataset.fxBound) return;
-                card.dataset.fxBound = 'true';
-
-                card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-
-                    // Update CSS variables for radial spotlight and illuminated border
-                    card.style.setProperty('--mouse-x', `${x}px`);
-                    card.style.setProperty('--mouse-y', `${y}px`);
-
-                    // Calculate 3D tilt (max 8 deg) with 1000px perspective and 1.02x scale
-                    const centerX = rect.width / 2;
-                    const centerY = rect.height / 2;
-                    const rotateX = ((y - centerY) / centerY) * -8;
-                    const rotateY = ((x - centerX) / centerX) * 8;
-
-                    card.style.transition = 'transform 80ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out';
-                    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02) translateY(-2px)`;
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    // Smoothly reset tilt and scale over 300ms
-                    card.style.transition = 'transform 300ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out';
-                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1) translateY(0)';
-                });
-            });
-        }
 
         // ==================== Global Cascading Location (Register & Settings) ====================
         let ALL_COUNTRIES_MAP = {};
@@ -1019,35 +1000,35 @@
             alphaBar.innerHTML = letters.map(l => {
                 const hasItems = l === 'ALL' || availableLetters.has(l);
                 const isActive = stateObj.alpha === l;
-                if (!hasItems) return `<span class="w-6 h-6 flex items-center justify-center rounded-md text-[10px] font-bold text-white/20 select-none">${l}</span>`;
+                if (!hasItems) return `<span class="w-6 h-6 flex items-center justify-center rounded-md text-[10px] font-semibold muted-text opacity-35 select-none">${l}</span>`;
                 return `<button type="button" onclick="setLocAlpha('${type}', '${l}', '${prefix}')"
-                    class="${l === 'ALL' ? 'px-2' : 'w-6'} h-6 flex items-center justify-center rounded-md text-[10px] font-extrabold ${
-                        isActive ? 'bg-accent text-darkbg' : 'bg-white/10 text-white'
+                    class="${l === 'ALL' ? 'px-2' : 'w-6'} h-6 flex items-center justify-center rounded-md text-[10px] font-bold ${
+                        isActive ? 'accent-btn' : 'glass-input'
                     }">${l}</button>`;
             }).join('');
 
             if (type === 'city' && isLoadingCities) {
-                optionsList.innerHTML = `<p class="text-white/50 py-4 text-center"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Loading cities...</p>`;
+                optionsList.innerHTML = `<p class="muted-text py-4 text-center"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Loading cities...</p>`;
                 return;
             }
             const q = stateObj.search.trim().toLowerCase();
             if (!list.length) {
-                if (type === 'country') optionsList.innerHTML = `<p class="text-white/50 py-4 text-center">Loading countries...</p>`;
-                else if (type === 'state' && !st.country.selected) optionsList.innerHTML = `<p class="text-white/45 py-4 text-center">Select a Country first.</p>`;
-                else if (type === 'city' && !st.state.selected) optionsList.innerHTML = `<p class="text-white/45 py-4 text-center">Select a State first.</p>`;
-                else if (q) optionsList.innerHTML = `<button type="button" onclick="selectLocOption('${type}', '${stateObj.search.trim().replace(/'/g, "\\'")}', '${prefix}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-accent/20 text-accent font-bold">+ Use "${stateObj.search.trim()}"</button>`;
-                else optionsList.innerHTML = `<p class="text-white/45 py-3 text-center">Type in search bar to enter manually.</p>`;
+                if (type === 'country') optionsList.innerHTML = `<p class="muted-text py-4 text-center">Loading countries...</p>`;
+                else if (type === 'state' && !st.country.selected) optionsList.innerHTML = `<p class="muted-text py-4 text-center">Select a Country first.</p>`;
+                else if (type === 'city' && !st.state.selected) optionsList.innerHTML = `<p class="muted-text py-4 text-center">Select a State first.</p>`;
+                else if (q) optionsList.innerHTML = `<button type="button" onclick="selectLocOption('${type}', '${stateObj.search.trim().replace(/'/g, "\\'")}', '${prefix}')" class="w-full text-left px-2.5 py-2 rounded-lg glass-input accent-text font-semibold">+ Use "${stateObj.search.trim()}"</button>`;
+                else optionsList.innerHTML = `<p class="muted-text py-3 text-center">Type in search bar to enter manually.</p>`;
                 return;
             }
             const filtered = list.filter(item => (stateObj.alpha === 'ALL' || item.toUpperCase().startsWith(stateObj.alpha)) && (!q || item.toLowerCase().includes(q)));
             if (!filtered.length) {
-                optionsList.innerHTML = q ? `<button type="button" onclick="selectLocOption('${type}', '${stateObj.search.trim().replace(/'/g, "\\'")}', '${prefix}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-accent/20 text-accent font-bold">+ Use "${stateObj.search.trim()}"</button>` : `<p class="text-white/45 py-4 text-center">No matching results</p>`;
+                optionsList.innerHTML = q ? `<button type="button" onclick="selectLocOption('${type}', '${stateObj.search.trim().replace(/'/g, "\\'")}', '${prefix}')" class="w-full text-left px-2.5 py-2 rounded-lg glass-input accent-text font-semibold">+ Use "${stateObj.search.trim()}"</button>` : `<p class="muted-text py-4 text-center">No matching results</p>`;
                 return;
             }
             optionsList.innerHTML = filtered.map(item => {
                 const isSelected = item === stateObj.selected;
                 return `<button type="button" onclick="selectLocOption('${type}', '${item.replace(/'/g, "\\'")}', '${prefix}')"
-                    class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between ${isSelected ? 'bg-accent text-darkbg font-bold' : 'hover:bg-white/10 text-white'}">
+                    class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between ${isSelected ? 'accent-btn font-semibold' : 'hover:opacity-80'}">
                     <span>${item}</span>${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
                 </button>`;
             }).join('');
@@ -1115,7 +1096,7 @@
 
         document.addEventListener('click', closeAllLocDropdowns);
 
-        // ==================== Password, DOB, Viewport & Page Switching ====================
+        // ==================== Password, DOB & Page Switching ====================
         function checkPasswordStrength(pw) {
             return { len: pw.length >= 6, upper: /[A-Z]/.test(pw), num: /[0-9]/.test(pw), special: /[^A-Za-z0-9]/.test(pw) };
         }
@@ -1123,7 +1104,7 @@
             const r = checkPasswordStrength(document.getElementById('regPassword').value);
             const set = (id, ok, txt) => {
                 const el = document.getElementById(id);
-                el.className = ok ? 'text-accent font-bold' : 'text-white/50';
+                el.className = ok ? 'accent-text font-semibold' : 'muted-text';
                 el.innerHTML = `<i class="${ok ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'} mr-1.5"></i>${txt}`;
             };
             set('rule-len', r.len, 'Min. 6 characters');
@@ -1146,22 +1127,15 @@
             const p = document.getElementById('regDobPicker');
             if (p.showPicker) p.showPicker(); else p.click();
         }
-        function setViewport(mode) {
-            const isMob = mode === 'mobile';
-            document.getElementById('mainContainer').classList.toggle('mobile-viewport', isMob);
-            document.getElementById('btnMobileView').className = isMob ? 'px-3 py-1.5 rounded-full bg-accent text-darkbg shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-full text-white/70 hover:text-white flex items-center gap-1.5';
-            document.getElementById('btnDesktopView').className = !isMob ? 'px-3 py-1.5 rounded-full bg-accent text-darkbg shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-full text-white/70 hover:text-white flex items-center gap-1.5';
-        }
 
         function switchPage(page) {
             currentPage = page;
             ['dashboard', 'products', 'stock', 'settings'].forEach(p => {
                 document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
                 document.getElementById(`nav-${p}`).className = p === page
-                    ? 'px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm whitespace-nowrap'
-                    : 'px-4 py-1.5 rounded-full text-white/70 hover:text-white whitespace-nowrap';
+                    ? 'px-4 py-1.5 rounded-full accent-btn shadow-sm whitespace-nowrap'
+                    : 'px-4 py-1.5 rounded-full muted-text hover:opacity-100 whitespace-nowrap';
             });
-            attachCardEffects();
         }
 
         // ==================== Authentication ====================
@@ -1172,8 +1146,8 @@
             document.getElementById('loginFormFields').classList.toggle('hidden', isReg);
             document.getElementById('registerFormFields').classList.toggle('hidden', !isReg);
             document.getElementById('authSubmitBtn').innerText = isReg ? 'Create Kedai Account' : 'Sign In to Kedai';
-            document.getElementById('tabBtnLogin').className = isReg ? 'py-2.5 rounded-xl text-white/70' : 'py-2.5 rounded-xl bg-accent text-darkbg shadow-sm';
-            document.getElementById('tabBtnRegister').className = isReg ? 'py-2.5 rounded-xl bg-accent text-darkbg shadow-sm' : 'py-2.5 rounded-xl text-white/70';
+            document.getElementById('tabBtnLogin').className = isReg ? 'py-2 rounded-xl muted-text' : 'py-2 rounded-xl accent-btn shadow-sm';
+            document.getElementById('tabBtnRegister').className = isReg ? 'py-2 rounded-xl accent-btn shadow-sm' : 'py-2 rounded-xl muted-text';
         }
 
         async function submitAuth() {
@@ -1297,7 +1271,6 @@
             const res = await fetch('/api/me');
             const data = await res.json();
             if (data.logged_in) enterApp(data);
-            attachCardEffects();
         }
 
         // ==================== Data Loading & Rendering ====================
@@ -1332,13 +1305,12 @@
             renderLogs(receipts);
             renderProductsPage();
             renderStockPage();
-            attachCardEffects();
         }
 
         function renderMiniChart(receipts) {
             const chartEl = document.getElementById('miniChart');
             const recent = [...receipts].slice(0, 6).reverse();
-            if (!recent.length) { chartEl.innerHTML = `<p class="text-sm text-white/45 w-full text-center self-center">No spend data yet</p>`; return; }
+            if (!recent.length) { chartEl.innerHTML = `<p class="text-xs muted-text w-full text-center self-center">No spend data yet</p>`; return; }
             const maxVal = Math.max(...recent.map(r => r.total || 1), 1);
             chartEl.innerHTML = recent.map((r, idx) => {
                 const pct = Math.max(20, Math.round(((r.total || 0) / maxVal) * 100));
@@ -1346,9 +1318,9 @@
                 const label = (r.time || '').slice(5, 10) || `#${idx + 1}`;
                 return `
                     <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                        <span class="text-xs font-bold text-white/75">RM${Math.round(r.total || 0)}</span>
-                        <div class="w-full max-w-[42px] rounded-t-xl ${isLatest ? 'bg-accent' : 'bg-white/30'}" style="height: ${pct}%"></div>
-                        <span class="text-xs text-white/55 font-medium">${label}</span>
+                        <span class="text-[11px] font-semibold muted-text">RM${Math.round(r.total || 0)}</span>
+                        <div class="w-full max-w-[38px] rounded-t-lg ${isLatest ? 'accent-btn' : 'glass-input'}" style="height: ${pct}%"></div>
+                        <span class="text-[11px] muted-text">${label}</span>
                     </div>`;
             }).join('');
         }
@@ -1361,8 +1333,8 @@
             const grid = document.getElementById('productGrid');
 
             if (!items.length) {
-                grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-12 text-center text-white/60 text-base">
-                    No products found. Click <strong>+ Add Product</strong> at the top right to add your first item!
+                grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-12 text-center muted-text text-sm">
+                    No products found. Click <strong>+ Add Product</strong> at the top right to add your first item.
                 </div>`;
                 return;
             }
@@ -1371,43 +1343,41 @@
                 const isLow = p.qty <= threshold;
                 const imgHtml = p.image
                     ? `<img src="${p.image}" alt="${p.item}" class="max-h-40 w-auto object-contain mx-auto">`
-                    : `<div class="flex flex-col items-center justify-center text-darkbg/30">
-                           <i class="fa-solid fa-box-open text-4xl mb-1.5"></i>
-                           <span class="text-xs font-semibold">No Photo</span>
+                    : `<div class="flex flex-col items-center justify-center text-gray-400">
+                           <i class="fa-solid fa-box-open text-3xl mb-1.5"></i>
+                           <span class="text-xs font-medium">No Photo</span>
                        </div>`;
 
                 return `
-                    <div class="glass-card interactive-card rounded-[2rem] p-5 flex flex-col justify-between">
+                    <div class="glass-card card-hoverable rounded-3xl p-5 flex flex-col justify-between">
                         <div class="text-center mb-3 relative">
-                            <h3 class="text-xl font-extrabold tracking-tight text-white truncate px-2">${p.item}</h3>
-                            ${isLow ? '<span class="inline-block mt-1 bg-red-500/80 text-white text-xs font-bold px-3 py-0.5 rounded-full">Low Stock</span>' : ''}
-                            ${p.price_alert ? `<span class="inline-block mt-1 ml-1 bg-accent text-darkbg text-xs font-extrabold px-3 py-0.5 rounded-full">Cost ${p.price_alert}</span>` : ''}
+                            <h3 class="text-lg font-bold tracking-tight truncate px-2">${p.item}</h3>
+                            ${isLow ? '<span class="inline-block mt-1 bg-red-500/85 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Low Stock</span>' : ''}
+                            ${p.price_alert ? `<span class="inline-block mt-1 ml-1 accent-btn text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Cost ${p.price_alert}</span>` : ''}
                         </div>
 
-                        <div class="bg-white/95 rounded-[1.5rem] h-48 p-4 flex items-center justify-center shadow-inner mb-4">
+                        <div class="bg-white rounded-2xl h-44 p-4 flex items-center justify-center shadow-inner mb-4 border border-black/5">
                             ${imgHtml}
                         </div>
 
-                        <div class="flex items-center justify-between px-1 mb-3.5 text-base font-bold text-white">
-                            <span class="truncate">Restock: <span class="font-semibold text-white/70">${p.last_restocked || '-'}</span></span>
-                            <span class="whitespace-nowrap ml-2 text-accent">${p.qty}${p.unit}</span>
+                        <div class="flex items-center justify-between px-1 mb-3.5 text-sm font-semibold">
+                            <span class="truncate">Restock: <span class="font-normal muted-text">${p.last_restocked || '-'}</span></span>
+                            <span class="whitespace-nowrap ml-2 accent-text">${p.qty}${p.unit}</span>
                         </div>
 
-                        <div class="space-y-2.5">
+                        <div class="space-y-2">
                             <button onclick="quickRestockProduct(${p.id}, '${p.item.replace(/'/g, "\\'")}')"
-                                class="w-full bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-full shadow-sm">
+                                class="w-full glass-input font-semibold text-sm py-2.5 rounded-xl shadow-sm">
                                 Restock
                             </button>
                             <button onclick="openProductModal(${p.id})"
-                                class="w-full bg-accent text-darkbg font-extrabold text-base py-3.5 rounded-full shadow-md">
+                                class="w-full accent-btn font-semibold text-sm py-3 rounded-xl shadow-sm">
                                 Edit
                             </button>
                         </div>
                     </div>
                 `;
             }).join('');
-
-            attachCardEffects();
         }
 
         // ==================== Product Add / Edit Modal ====================
@@ -1536,8 +1506,8 @@
             stockFilter = f;
             ['all', 'low', 'hike'].forEach(k => {
                 document.getElementById(`sf-${k}`).className = k === f
-                    ? 'px-4 py-1.5 rounded-full bg-accent text-darkbg shadow-sm'
-                    : 'px-4 py-1.5 rounded-full text-white/65';
+                    ? 'px-3.5 py-1.5 rounded-lg accent-btn shadow-sm'
+                    : 'px-3.5 py-1.5 rounded-lg muted-text';
             });
             renderStockPage();
         }
@@ -1550,27 +1520,27 @@
             if (stockFilter === 'hike') items = items.filter(i => i.price_alert);
 
             const el = document.getElementById('stockList');
-            if (!items.length) { el.innerHTML = `<p class="text-white/50 py-10 text-center text-sm">No stock items match this filter.</p>`; return; }
+            if (!items.length) { el.innerHTML = `<p class="muted-text py-10 text-center text-sm">No stock items match this filter.</p>`; return; }
 
             el.innerHTML = items.map(i => {
                 const cost = Number(i.last_unit_price || 0);
                 const suggested = cost > 0 ? (cost * 1.2).toFixed(2) : null;
                 return `
-                    <div class="py-4 flex flex-wrap justify-between items-center gap-3">
+                    <div class="py-3.5 flex flex-wrap justify-between items-center gap-3">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-extrabold text-base sm:text-lg text-white">${i.item}</span>
-                                ${i.qty <= threshold ? '<span class="bg-red-500/25 text-red-300 text-xs font-bold px-2.5 py-0.5 rounded-full">Low Stock</span>' : ''}
-                                ${i.price_alert ? `<span class="bg-accent/25 text-accent text-xs font-bold px-2.5 py-0.5 rounded-full">Cost ${i.price_alert}</span>` : ''}
+                                <span class="font-bold text-base">${i.item}</span>
+                                ${i.qty <= threshold ? '<span class="bg-red-500/85 text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">Low Stock</span>' : ''}
+                                ${i.price_alert ? `<span class="accent-btn text-[11px] font-semibold px-2 py-0.5 rounded-full">Cost ${i.price_alert}</span>` : ''}
                             </div>
-                            <p class="text-sm text-white/65">
-                                Stock: <strong class="text-white">${i.qty} ${i.unit}</strong> · Last Restocked: ${i.last_restocked || '-'}
-                                ${suggested ? ` · <span class="text-accent font-semibold">Suggested Retail: RM${suggested}</span>` : ''}
+                            <p class="text-xs sm:text-sm muted-text">
+                                Stock: <strong>${i.qty} ${i.unit}</strong> · Last Restocked: ${i.last_restocked || '-'}
+                                ${suggested ? ` · <span class="accent-text font-medium">Suggested Retail: RM${suggested}</span>` : ''}
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="adjustStock(${i.id}, -1)" class="w-9 h-9 rounded-full bg-white/10 text-white font-bold text-sm">-1</button>
-                            <button onclick="adjustStock(${i.id}, 1)" class="w-9 h-9 rounded-full bg-accent text-darkbg font-bold text-sm">+1</button>
+                            <button onclick="adjustStock(${i.id}, -1)" class="w-9 h-9 rounded-lg glass-input font-semibold text-sm">-1</button>
+                            <button onclick="adjustStock(${i.id}, 1)" class="w-9 h-9 rounded-lg accent-btn font-semibold text-sm">+1</button>
                         </div>
                     </div>`;
             }).join('');
@@ -1579,30 +1549,30 @@
         // ==================== Hutang, Logs, Settings, Voice & AI ====================
         function renderHutang(unpaidHutang) {
             const el = document.getElementById('hutangList');
-            if (!unpaidHutang.length) { el.innerHTML = `<p class="text-white/50 py-6 text-center text-sm">All customer tabs settled!</p>`; return; }
+            if (!unpaidHutang.length) { el.innerHTML = `<p class="muted-text py-6 text-center text-sm">All customer tabs settled.</p>`; return; }
             el.innerHTML = unpaidHutang.map(h => `
-                <div class="p-4 bg-white/5 border border-white/10 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+                <div class="p-3.5 glass-input rounded-xl flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <p class="font-bold text-sm sm:text-base text-white">${h.customer} <span class="text-accent font-extrabold ml-1.5">RM ${Number(h.amount).toFixed(2)}</span></p>
-                        <p class="text-xs sm:text-sm text-white/60 mt-0.5">${h.items} · ${h.date}</p>
+                        <p class="font-semibold text-sm">${h.customer} <span class="accent-text font-bold ml-1.5">RM ${Number(h.amount).toFixed(2)}</span></p>
+                        <p class="text-xs muted-text mt-0.5">${h.items} · ${h.date}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick='remindHutang(${JSON.stringify(h)})' class="bg-accent text-darkbg text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full"><i class="fa-brands fa-whatsapp mr-1"></i>Remind</button>
-                        <button onclick="settleHutang(${h.id})" class="bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full">Paid ✓</button>
+                        <button onclick='remindHutang(${JSON.stringify(h)})' class="accent-btn text-xs font-semibold px-3 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp mr-1"></i>Remind</button>
+                        <button onclick="settleHutang(${h.id})" class="glass-input text-xs font-semibold px-3 py-1.5 rounded-lg">Paid ✓</button>
                     </div>
                 </div>`).join('');
         }
 
         function renderLogs(receipts) {
             const el = document.getElementById('receiptLogs');
-            if (!receipts.length) { el.innerHTML = `<p class="text-white/50 py-6 text-center text-sm">No receipts logged yet.</p>`; return; }
+            if (!receipts.length) { el.innerHTML = `<p class="muted-text py-6 text-center text-sm">No receipts logged yet.</p>`; return; }
             el.innerHTML = receipts.map(r => `
-                <div class="p-4 bg-white/5 border border-white/10 rounded-2xl flex justify-between items-start gap-3">
+                <div class="p-3.5 glass-input rounded-xl flex justify-between items-start gap-3">
                     <div>
-                        <p class="font-semibold text-sm text-white">${r.raw}</p>
-                        <p class="text-xs text-white/50 mt-1">${r.time}</p>
+                        <p class="font-medium text-sm">${r.raw}</p>
+                        <p class="text-xs muted-text mt-0.5">${r.time}</p>
                     </div>
-                    <span class="font-extrabold text-sm text-accent whitespace-nowrap">RM ${Number(r.total).toFixed(2)}</span>
+                    <span class="font-bold text-sm accent-text whitespace-nowrap">RM ${Number(r.total).toFixed(2)}</span>
                 </div>`).join('');
         }
 
@@ -1624,12 +1594,12 @@
             if (!SR) return alert('Voice input is best supported on Chrome or Edge.');
             const rec = new SR(); rec.lang = 'en-MY';
             const btn = document.getElementById('voiceBtn');
-            btn.className = 'w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center animate-pulse';
+            btn.className = 'w-10 h-10 rounded-xl bg-red-500 text-white flex items-center justify-center animate-pulse';
             rec.onresult = (e) => {
                 const box = document.getElementById('smartInput');
                 box.value = box.value ? `${box.value}, ${e.results[0][0].transcript}` : e.results[0][0].transcript;
             };
-            rec.onend = () => { btn.className = 'w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center'; };
+            rec.onend = () => { btn.className = 'w-10 h-10 rounded-xl glass-input flex items-center justify-center !shadow-none'; };
             rec.start();
         }
 
@@ -1637,14 +1607,14 @@
             const text = document.getElementById('smartInput').value.trim();
             const btn = document.getElementById('smartSubmitBtn');
             if (!text) return alert('Please type or speak a daily note first.');
-            btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Analyzing...</span>`;
+            btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Processing...</span>`;
             try {
                 const res = await fetch('/api/smart-entry', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text}) });
                 const result = await res.json();
                 if (res.ok && result.status === 'success') { document.getElementById('smartInput').value = ''; currentStoreData = result.data; renderAll(); }
                 else alert('Error: ' + (result.error || 'Failed to parse input'));
             } finally {
-                btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Process with ILMUcode</span>`;
+                btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-check"></i><span>Record Entry</span>`;
             }
         }
 
@@ -1676,10 +1646,10 @@
         async function generateDailyInsight() {
             const box = document.getElementById('insightBox');
             const textEl = document.getElementById('insightText');
-            box.classList.remove('hidden'); textEl.innerText = 'Generating daily store briefing with ILMUcode...';
+            box.classList.remove('hidden'); textEl.innerText = 'Generating daily store summary...';
             const res = await fetch('/api/daily-insight', {method: 'POST'});
             const data = await res.json();
-            textEl.innerText = data.insight || data.error || 'Could not generate briefing.';
+            textEl.innerText = data.insight || data.error || 'Could not generate summary.';
         }
 
         async function generateRestockWA() {
@@ -1687,7 +1657,7 @@
             const threshold = currentStoreData.settings?.low_stock_threshold ?? 3;
             const lowItems = (currentStoreData.inventory || []).filter(i => i.qty <= threshold);
             document.getElementById('waBoxTitle').innerText = 'Supplier Restock Order (WhatsApp)';
-            document.getElementById('waText').innerText = 'Drafting bilingual order with ILMUcode...';
+            document.getElementById('waText').innerText = 'Drafting bilingual order...';
             document.getElementById('waBox').classList.remove('hidden');
             const res = await fetch('/api/generate-whatsapp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type: 'restock', payload: lowItems}) });
             const result = await res.json();
@@ -1697,7 +1667,7 @@
         async function remindHutang(hutangObj) {
             switchPage('stock');
             document.getElementById('waBoxTitle').innerText = `Hutang Reminder for ${hutangObj.customer}`;
-            document.getElementById('waText').innerText = 'Drafting polite reminder with ILMUcode...';
+            document.getElementById('waText').innerText = 'Drafting polite reminder...';
             document.getElementById('waBox').classList.remove('hidden');
             const res = await fetch('/api/generate-whatsapp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type: 'hutang', payload: hutangObj}) });
             const result = await res.json();
@@ -1710,4 +1680,4 @@
         checkSession();
     </script>
 </body>
-</html> 
+</html>
