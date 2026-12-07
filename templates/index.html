@@ -1200,9 +1200,25 @@
         }
 
         async function demoLogin() {
-            const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: 'demo@settlelah.my', password: 'Demo@1234'}) });
-            const data = await res.json();
-            if (res.ok) enterApp(data);
+            const errBox = document.getElementById('authError');
+            errBox.classList.add('hidden');
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email: 'demo@settlelah.my', password: 'Demo@1234'})
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    enterApp(data);
+                } else {
+                    errBox.innerText = data.error || `Demo login failed (${res.status})`;
+                    errBox.classList.remove('hidden');
+                }
+            } catch (err) {
+                errBox.innerText = 'Network error: ' + err.message;
+                errBox.classList.remove('hidden');
+            }
         }
 
         async function logout() {
