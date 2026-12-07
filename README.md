@@ -1,50 +1,33 @@
-<Project Title: SettleLAH - Smart Inventry Assistant>
+# SettleLah — Smart Kedai OS
 
->Build for **IMLUcode: Jom Bina Hackathon 2026**
+**SettleLah** is a lightweight, AI-powered inventory, price-watch, and *hutang* (credit tab) management web app built specifically for traditional Malaysian *kedai runcit* (neighborhood grocery store) owners.
 
-##1. The problem & Real User
-- The Real User: Local Grocery Store operator in Malaysia.
-- The Pain Points: Runningg a traditional neightbourhood grocery store involves juggling dozens of daily manual tasks:
-1.Messy Receipt & Expense Tracking: Supplier invoices and daily expense receipts arrive in mixed languages(English,Bahasa Melayu,Chinese and handwritten notes),taking hours every night to calculate and log manually.
-2.Stockouts & Slow Restocking:Wihout a digital tracking system,popular items often run out unexpectedly,and drafting restock orders for different suppliers over WhatsApp is repetitive and prone to human error.
-3.Daily Sales & Margin Blind Spots: Difficult to get a quick, clear overview of daily cash flow,profit margins, and top-moving items.
+## Live Demo
+- **Web App:** `<https://settlelah.onrender.com/>`
+- **One-Click Demo:** Click **"Try Demo Store"** on the login page (or sign in with `demo@settlelah.my` / `Demo@1234`).
+- *Note: Hosted on Render's free tier — the first load may take ~30 seconds to wake up.*
 
-2.Solution Overview
-**SettleLAH**("Settle is easylah!") is a lightweight,mobile-friendly web application powered by ILMUcode designed to help traditional grocery store owners digitise and automate their daily operations in seconds-without needing complex or expensive POS hardware.
+## The Problem
+Many neighborhood grocery stores in Malaysia still rely on paper notebooks to record daily stock, supplier bills, and customer *hutang*. As a result, shop owners often:
+- Miss silent supplier price hikes that shrink profit margins.
+- Run out of fast-moving items unexpectedly.
+- Lose track of unpaid customer tabs or feel awkward sending manual reminders.
 
-CORE Features (MVP)
--SNAP-TO-LOG Receipt Scanner: Upload or Snap a photo of any supplier invoice or receipt.AI automatically extracts items,quantities,unit prices,and totals,categorising them cleanly into daily records.
--Smart Inventory & Low-Stock Alerts: Tracks stock levels automatically based on incoming invoices and daily logs,flagging items that fall below custom safety thresholds.
--1-Click WhatsApp Restock Generator: Generate ready-to-send restock order messages in English,Bahasa Melayu or Chinese tailored for suppliers,allowing the owner to copy or send via WhatsApp in one tap.
--Daily "Settle" Summary: A clean,distraction-free dashboard summarising daily revenue,expenses,and urgent tasks before closing shop.
+## Key Features
+- **Multilingual Quick Entry (Text, Voice & Receipt Scan):** Type, speak, or snap a photo of a supplier receipt in English, Bahasa Melayu, or Manglish. Powered by **ILMUcode**, SettleLah automatically parses a single note into restocks, sales deductions, and new *hutang* entries.
+- **Merchant Dashboard & Daily Summary:** Track Restock Spend, Low Stock alerts, Supplier Price Watch, and Unpaid Hutang at a glance, plus generate a concise AI executive briefing.
+- **Product Catalog & Stock Control:** Manage products with photos, restock dates, quick `-1 / +1` stock adjustments, and automatic suggested retail prices (20% margin reference).
+- **One-Click Bilingual WhatsApp Messages:** Instantly draft polite Bahasa Melayu + English WhatsApp restock orders for suppliers and gentle *hutang* reminders for regular customers.
+- **Practical Daily UX:** Supports Dark & Light themes, customizable low-stock alert thresholds, cascading global location selectors (Country → State → City with A–Z filter), and one-click CSV report export.
 
-3.Hackathon Submission Links
--Live Web App URL: [Insert Link Here Later]
--Demo Video(<2 mins): [Insert Link Here Later]
--Real User Proof of User:[Insert Link Here Later]
+## Tech Stack
+- **Backend:** Python, Flask, Gunicorn, Werkzeug
+- **Frontend:** HTML5, Tailwind CSS, Vanilla JavaScript, Web Speech API
+- **AI Engine:** ILMUcode (via OpenAI-compatible Python SDK)
+- **Deployment:** Render
 
-Privacy & PDPA Note: All financial firgures,suppolier details and user identities shown in the demo and proof of use have been anonymised/redacted with the explicit consent of our Real User in compliance with Section 16 of the Hackathon Terms.
-
-4.Tech Stack
--AI & Development Engine: ILMUcode API
--Fronted: React/TypeScript/ Tailwind CSS
--Backend & Database:Python
--Deployment:Vercel/Render
-
-5.Getting Started(Local Setup)
-
-**Prerequisites**
--Node.js (v18+)/Python(v3.10+)
--An active ILMUcode API Key
-
-**Installation Steps**
-1. Clone the repository: [Insert Here Later]
-2. Configure environment variables:
-    Create a .env file in the root directory (refer to .env .example) and add your credentials:
-    [Insert API KEY Here Later]
-3. Install dependencies & run the app:
-
-6.Projectt Timeline (Build Week：1 Dec - 8 Dec)
-
-7.Licence & Ownership
-Created indepently for ILMUcode: Jom Bina Hackathon 2026. All original code,desgin, and intellectual property belong to the creator.
+## Local Setup
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/KohMengWen/Jom-Bina-Hackathon.git](https://github.com/KohMengWen/Jom-Bina-Hackathon.git)
+   cd Jom-Bina-Hackathon
