@@ -1,4 +1,5 @@
 flask
-openai
-python-dotenv
 gunicorn
+python-dotenv
+openai
+werkzeug
