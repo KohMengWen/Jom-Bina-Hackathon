@@ -110,10 +110,10 @@ def ensure_demo_account():
                 {"id": 2, "customer": "Kak Siti", "items": "1 carton Milo 1kg", "amount": 25.00, "date": "2026-12-04", "paid": False},
             ],
         }
-        else:
-        # Ensure demo password always matches even if an old data.json was pushed
+    else:
+        # Always keep demo password synced even if an older data.json was pushed
         db["users"][demo_email]["password"] = generate_password_hash("Demo@1234")
-        save_db(db)
+    save_db(db)
 
 
 ensure_demo_account()
